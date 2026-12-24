@@ -43,7 +43,7 @@
 
 /* Şişeler kendi boyutunda, çark ve imza okunur yazı için daha geniş */
 .scent-profile[data-view="sise"] .scent-stage svg { max-width: 150px; }
-.scent-profile[data-view="sise"] .scent-body--no-notes .scent-stage svg { max-width: 270px; }
+.scent-profile[data-view="sise"] .scent-body--no-notes .scent-stage svg { max-width: 320px; }
 .scent-profile:not([data-view="sise"]) .scent-stage svg { max-width: 440px; }
 .scent-profile .scent-stage svg.scent-compact { max-width: 300px; }
 

@@ -67,16 +67,20 @@
         return root;
     }
 
+    // Şişenin yanındaki yere sığmayan ad kısaltılır; tamı akor etiketlerinde yazar.
+    const MAX_NAME = 20;
+    const shorten = name => name.length > MAX_NAME ? `${name.slice(0, MAX_NAME - 1).trimEnd()}…` : name;
+
     // Akor şişesinde nota yazısı olmadığı için her katmanın adı yanına yazılır.
     function accordBottle(accords) {
-        const root = svg(270, 280, `Akor şişesi: ${accords.map(a => a.name).join(', ')}`);
+        const root = svg(320, 280, `Akor şişesi: ${accords.map(a => a.name).join(', ')}`);
         const bands = bottle(root, accords.map((a, rank) => ({
             weight: RANK_WEIGHTS[rank],
             colors: [a.family === null ? UNKNOWN_HEX : FAMILIES[a.family].hex],
         })));
         bands.forEach((band, i) => root.append(el('text', {
             class: 'scent-accord-name', x: 152, y: band.y + band.height / 2, 'dominant-baseline': 'central',
-        }, accords[i].name)));
+        }, shorten(accords[i].name))));
         return root;
     }
 

@@ -19,14 +19,7 @@
 
 @{
     var p = Model.Perfume;
-    var tiers = new[]
-        {
-            (Css: "top", Label: "Üst notalar", Notes: p.TopNotes),
-            (Css: "heart", Label: "Kalp notaları", Notes: p.MiddleNotes),
-            (Css: "base", Label: "Baz notalar", Notes: p.BaseNotes),
-        }
-        .Where(t => NoteVisual.Split(t.Notes).Any())
-        .ToList();
+    var tiers = WebParfum.ViewModels.ScentProfileViewModel.NoteTiers(p);
     var accords = new[] { p.Accord1, p.Accord2, p.Accord3, p.Accord4, p.Accord5 }
         .Where(a => !string.IsNullOrWhiteSpace(a))
         .Select(a => a!)

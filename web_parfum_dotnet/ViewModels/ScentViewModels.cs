@@ -19,14 +19,20 @@ public class ScentProfileViewModel
     public required List<NoteLayerDto> Layers { get; init; }
     public required IReadOnlyList<string> Views { get; init; }
 
+    // Dolu nota katmanları; hem şişe hem yazılı piramit bu listeyi kullanır.
+    public static List<(string Css, string Label, string Notes)> NoteTiers(Perfume p) =>
+        new[] { ("top", "Üst notalar", p.TopNotes), ("heart", "Kalp notaları", p.MiddleNotes), ("base", "Baz notalar", p.BaseNotes) }
+            .Where(t => NoteVisual.Split(t.Item3).Any())
+            .Select(t => (t.Item1, t.Item2, t.Item3!))
+            .ToList();
+
     public static ScentProfileViewModel From(Perfume p, bool linkAccords)
     {
         var names = ScentFamily.Accords(p);
         var families = ScentFamily.Weights(names);
-        var layers = new[] { ("Üst notalar", p.TopNotes), ("Kalp notaları", p.MiddleNotes), ("Baz notalar", p.BaseNotes) }
-            .Select(t => new NoteLayerDto(t.Item1,
-                NoteVisual.Split(t.Item2).Take(MaxStripes).Select(n => NoteVisual.Get(n).Hex).ToList()))
-            .Where(l => l.Colors.Count > 0)
+        var layers = NoteTiers(p)
+            .Select(t => new NoteLayerDto(t.Label,
+                NoteVisual.Split(t.Notes).Take(MaxStripes).Select(n => NoteVisual.Get(n).Hex).ToList()))
             .ToList();
 
         // Çark ve İmza en az bir tanınan aile ister.
