@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.EntityFrameworkCore;
 using WebParfum.Data;
 using WebParfum.Filters;
+using WebParfum.Helpers;
 using WebParfum.Hubs;
 using WebParfum.Services;
 
@@ -31,13 +32,16 @@ builder.Services.AddControllersWithViews(options =>
 });
 
 builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
+    options.UseNpgsql(PerfumeSearchQuery.WithSearchThreshold(
+        builder.Configuration.GetConnectionString("DefaultConnection"))));
 
 builder.Services.AddSignalR();
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
 builder.Services.AddScoped<INotificationService, NotificationService>();
 builder.Services.AddScoped<UserTasteProfileService>();
+builder.Services.AddMemoryCache();
+builder.Services.AddScoped<CatalogQueryService>();
 
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
     .AddCookie(options =>

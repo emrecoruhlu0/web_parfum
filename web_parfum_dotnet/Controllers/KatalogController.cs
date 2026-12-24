@@ -12,7 +12,7 @@ namespace WebParfum.Controllers;
 /// Giriş gerektirmeyen salt okunur parfüm kataloğu: arama ve inceleme.
 /// </summary>
 [AllowAnonymous]
-public class KatalogController(AppDbContext db, UserTasteProfileService tasteProfile) : Controller
+public class KatalogController(AppDbContext db, UserTasteProfileService tasteProfile, CatalogQueryService catalog) : Controller
 {
     [HttpGet]
     public async Task<IActionResult> Index(PerfumeIndexViewModel filter)
@@ -47,47 +47,15 @@ public class KatalogController(AppDbContext db, UserTasteProfileService tastePro
         if (filter.Year.HasValue)
             query = query.Where(p => p.Year == filter.Year);
 
-        query = filter.Sort switch
+        var ordered = filter.Sort switch
         {
             "newest" => query.OrderByDescending(p => p.Year ?? 0).ThenByDescending(p => p.Id),
-            "rating" => query.OrderByDescending(p => p.RatingValue ?? 0).ThenByDescending(p => p.RatingCount ?? 0),
-            _ => query.OrderByDescending(p => p.RatingCount ?? 0).ThenByDescending(p => p.RatingValue ?? 0),
+            "rating" => query.OrderByDescending(p => p.RatingValue ?? 0).ThenByDescending(p => p.RatingCount ?? 0).ThenBy(p => p.Id),
+            _ => query.OrderByDescending(p => p.RatingCount ?? 0).ThenByDescending(p => p.RatingValue ?? 0).ThenBy(p => p.Id),
         };
 
-        filter.TotalCount = await query.CountAsync();
-        filter.Page = Math.Max(1, filter.Page);
-
-        filter.Perfumes = await query
-            .Skip((filter.Page - 1) * filter.PageSize)
-            .Take(filter.PageSize)
-            .ToListAsync();
-
-        var brandRows = await db.Perfumes
-            .GroupBy(p => p.Brand)
-            .Select(g => new { Value = g.Key, Count = g.Count() })
-            .OrderByDescending(x => x.Count)
-            .ToListAsync();
-        filter.Brands = brandRows.Select(b => new FacetItem(b.Value, b.Count)).ToList();
-
-        var genderRows = await db.Perfumes
-            .Where(p => p.Gender != null)
-            .GroupBy(p => p.Gender!)
-            .Select(g => new { Value = g.Key, Count = g.Count() })
-            .OrderByDescending(x => x.Count)
-            .ToListAsync();
-        filter.Genders = genderRows.Select(g => new FacetItem(g.Value, g.Count)).ToList();
-
-        var accordRows = await db.Perfumes
-            .Select(p => new { p.Accord1, p.Accord2, p.Accord3, p.Accord4, p.Accord5 })
-            .ToListAsync();
-
-        filter.Accords = accordRows
-            .SelectMany(r => new[] { r.Accord1, r.Accord2, r.Accord3, r.Accord4, r.Accord5 })
-            .Where(a => !string.IsNullOrEmpty(a))
-            .GroupBy(a => a!)
-            .Select(g => new FacetItem(g.Key, g.Count()))
-            .OrderByDescending(f => f.Count)
-            .ToList();
+        await catalog.FillPageAsync(filter, ordered);
+        await catalog.FillFacetsAsync(filter);
 
         if (Request.Headers.XRequestedWith == "XMLHttpRequest")
             return PartialView("_KatalogResults", filter);
