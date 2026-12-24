@@ -12,12 +12,80 @@
 (function () {
     const PLACEHOLDER = '/images/bottle.svg';
 
-    function debounce(fn, ms) {
-        let t;
-        return function (...args) {
-            clearTimeout(t);
-            t = setTimeout(() => fn.apply(this, args), ms);
-        };
+    // Aramanın sırası: satırlar hep kutudaki yazınındır, eski yanıtlar atılır.
+    // load null dönerse arama başarısız sayılır. DOM'a dokunmaz, node testinde de çalışır.
+    function createSearch({ text, load, show, hide, pick, delay = 200 }) {
+        let turn = 0;         // her yeni arama ya da iptal eskisini geçersiz kılar
+        let timer;
+        let waiting = false;  // kutudaki yazının sonucu henüz gelmedi
+        let entered = false;  // beklerken Enter'a basıldı
+        let closed = false;   // seçim yapıldı ya da liste kapatıldı; Enter formu göndermesin
+        let rows = [];
+
+        function cancel() {
+            turn++;
+            clearTimeout(timer);
+            waiting = entered = closed = false;
+            rows = [];
+            hide();
+        }
+
+        function close() {
+            cancel();
+            closed = true;
+        }
+
+        function choose(item) {
+            close();
+            pick(item);
+        }
+
+        function start() {
+            const query = text();
+            if (!query.trim()) {
+                cancel();
+                return;
+            }
+            const mine = ++turn;
+            clearTimeout(timer);
+            waiting = true;
+            entered = closed = false;
+            rows = [];
+            timer = setTimeout(async () => {
+                const items = await load(query);
+                if (mine !== turn) return;
+                if (text() !== query) cancel(); // kutuyu sayfa değiştirdi
+                else if (!items) close();
+                else if (entered && items.length) choose(items[0]);
+                else {
+                    waiting = entered = false;
+                    rows = items;
+                    show(items);
+                }
+            }, delay);
+        }
+
+        // true: Enter aramanındır, form gönderilmez.
+        function enter(index) {
+            if (waiting) entered = true;
+            else if (rows[index]) choose(rows[index]);
+            else return closed;
+            return true;
+        }
+
+        return { start, cancel, close, choose, enter, waiting: () => waiting };
+    }
+
+    globalThis.PerfumeSearch = { createSearch };
+    if (typeof document === 'undefined') return;
+
+    // Adres dışarıdan gelir; HTML olarak değil, özellik olarak yazılır.
+    function perfumeImage(url) {
+        const img = document.createElement('img');
+        img.alt = '';
+        img.addEventListener('error', () => { img.src = PLACEHOLDER; }, { once: true });
+        img.src = url || PLACEHOLDER;
+        return img;
     }
 
     function renderResults(container, items, onPick) {
@@ -34,13 +102,12 @@
             row.dataset.name = p.name;
             row.dataset.brand = p.brand || '';
             row.dataset.image = p.imageUrl || '';
-            const img = p.imageUrl || PLACEHOLDER;
             row.innerHTML = `
-                <img src="${img}" alt="" onerror="this.src='${PLACEHOLDER}'" />
                 <div class="pa-meta">
                     <div class="pa-name"></div>
                     <div class="pa-brand"></div>
                 </div>`;
+            row.prepend(perfumeImage(p.imageUrl));
             row.querySelector('.pa-name').textContent = p.name;
             row.querySelector('.pa-brand').textContent = p.brand || '';
             row.addEventListener('mousedown', (e) => {
@@ -71,16 +138,16 @@
 
         function showChip(p) {
             if (!chipHolder) return;
-            const img = p.imageUrl || PLACEHOLDER;
             const chip = document.createElement('span');
             chip.className = 'perfume-chip-selected';
             chip.innerHTML = `
-                <img src="${img}" alt="" onerror="this.src='${PLACEHOLDER}'" />
                 <span class="pc-text"></span>
                 <button type="button" class="pc-clear" aria-label="Kaldır">&times;</button>`;
+            chip.prepend(perfumeImage(p.imageUrl));
             chip.querySelector('.pc-text').textContent = `${p.name} — ${p.brand || ''}`;
             chip.querySelector('.pc-clear').addEventListener('click', () => {
                 clearSelection();
+                search.cancel();
                 input.value = '';
                 input.style.display = '';
                 chipHolder.innerHTML = '';
@@ -90,51 +157,71 @@
             chipHolder.appendChild(chip);
         }
 
-        const fetchResults = debounce(async (q) => {
-            if (!q || q.trim().length < 1) {
-                results.classList.remove('show');
-                return;
-            }
+        async function load(query) {
             try {
-                const res = await fetch(`/Perfumes/Search?q=${encodeURIComponent(q)}&limit=10`, {
+                const res = await fetch(`/Perfumes/Search?q=${encodeURIComponent(query)}&limit=10`, {
                     headers: { 'Accept': 'application/json' },
                 });
-                if (!res.ok) return;
-                const data = await res.json();
-                renderResults(results, data, (p) => {
-                    if (hidden) hidden.value = p.id;
-                    input.value = `${p.name} — ${p.brand || ''}`;
-                    results.classList.remove('show');
-                    if (chipHolder) {
-                        input.value = '';
-                        showChip(p);
-                    }
-                    wrap.dispatchEvent(new CustomEvent('perfume-picked', {
-                        bubbles: true, cancelable: true, detail: { id: p.id },
-                    }));
-                });
+                return res.ok ? await res.json() : null;
             } catch (err) {
                 console.error('Autocomplete failed:', err);
+                return null;
             }
-        }, 200);
+        }
+
+        function pick(p) {
+            if (hidden) hidden.value = p.id;
+            input.value = `${p.name} — ${p.brand || ''}`;
+            if (chipHolder) {
+                input.value = '';
+                showChip(p);
+            }
+            wrap.dispatchEvent(new CustomEvent('perfume-picked', {
+                bubbles: true, cancelable: true, detail: { id: p.id },
+            }));
+        }
+
+        const search = createSearch({
+            text: () => input.value,
+            load,
+            show: items => renderResults(results, items, search.choose),
+            hide: () => results.classList.remove('show'),
+            pick,
+        });
+
+        // Yeni sonuç gelene kadar eski satırlar görünür ama hiçbiri Enter'ın seçimi değildir.
+        function startSearch() {
+            search.start();
+            results.querySelector('.perfume-autocomplete-item.active')?.classList.remove('active');
+        }
 
         input.addEventListener('input', () => {
             if (hidden && hidden.value) hidden.value = '';
-            fetchResults(input.value);
+            startSearch();
         });
 
         input.addEventListener('focus', () => {
-            if (input.value.trim().length >= 1) fetchResults(input.value);
+            if (input.value.trim().length >= 1) startSearch();
         });
 
         input.addEventListener('blur', () => {
             setTimeout(() => results.classList.remove('show'), 150);
         });
 
+        input.form?.addEventListener('reset', search.cancel);
+
         // Klavye navigasyonu
         input.addEventListener('keydown', (e) => {
             const items = Array.from(results.querySelectorAll('.perfume-autocomplete-item'));
-            if (items.length === 0) return;
+            if (e.key === 'Enter') {
+                if (search.enter(items.findIndex(i => i.classList.contains('active')))) e.preventDefault();
+                return;
+            }
+            if (e.key === 'Escape') {
+                search.close();
+                return;
+            }
+            if (items.length === 0 || search.waiting()) return;
             let idx = items.findIndex(i => i.classList.contains('active'));
             if (e.key === 'ArrowDown') {
                 e.preventDefault();
@@ -148,13 +235,6 @@
                 items.forEach(i => i.classList.remove('active'));
                 items[idx].classList.add('active');
                 items[idx].scrollIntoView({ block: 'nearest' });
-            } else if (e.key === 'Enter') {
-                if (idx >= 0) {
-                    e.preventDefault();
-                    items[idx].dispatchEvent(new MouseEvent('mousedown'));
-                }
-            } else if (e.key === 'Escape') {
-                results.classList.remove('show');
             }
         });
     }
