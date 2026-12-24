@@ -122,3 +122,23 @@ test('no results are shown even when Enter waited', async () => {
   assert.deepEqual(box.shown, []);
   assert.deepEqual(box.picked, []);
 });
+
+test('Enter in a box emptied by the page does not pick an old row', async () => {
+  const box = setup();
+  await box.type('alien');
+  await box.answer('alien', ['a1']);
+  box.text = ''; // pencere kapanıp başka bir parfümle açıldı
+  assert.equal(box.search.enter(0), false);
+  assert.deepEqual(box.picked, []);
+  assert.equal(box.shown, null);
+});
+
+test('Enter right after a pick that empties the box does not submit the form', async () => {
+  const box = setup();
+  await box.type('alien');
+  await box.answer('alien', ['a1']);
+  box.search.enter(0);
+  box.text = ''; // seçim etikete taşındı
+  assert.equal(box.search.enter(0), true);
+  assert.deepEqual(box.picked, ['a1']);
+});

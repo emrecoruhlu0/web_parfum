@@ -74,7 +74,7 @@
                         <div class="calendar-cell @(isToday ? "today" : "") @(hasLogs ? "has-logs" : "")"
                              onclick="openDayModal(@currentDay)"
                              style="@cellStyle"
-                             @(tooltipText != null ? $"title=\"{tooltipText}\"" : "")>
+                             title="@tooltipText">
                             <span class="calendar-day-num">@day</span>
                             @if (hasLogs && dayLogs != null && primaryStyle != null)
                             {
@@ -279,15 +279,7 @@
             input.value = '';
             chipHolder.innerHTML = '';
 
-            const chip = document.createElement('span');
-            chip.className = 'perfume-chip-selected';
-            const img = p.image || '/images/bottle.svg';
-            chip.innerHTML = `
-                <img src="${img}" alt="" />
-                <span class="pc-text"></span>
-                <button type="button" class="pc-clear" aria-label="Kaldır">&times;</button>`;
-            chip.querySelector('.pc-text').textContent = `${p.name} — ${p.brand || ''}`;
-            chip.querySelector('.pc-clear').addEventListener('click', () => {
+            const chip = PerfumeSearch.createChip(p, () => {
                 hidden.value = '';
                 chipHolder.innerHTML = '';
                 input.style.display = '';
@@ -308,7 +300,7 @@
                     id: btn.dataset.id,
                     name: btn.dataset.name,
                     brand: btn.dataset.brand,
-                    image: btn.dataset.image,
+                    imageUrl: btn.dataset.image,
                 });
                 new bootstrap.Modal(document.getElementById('addLogModal')).show();
             });
@@ -331,7 +323,7 @@
                     id: hidden.value,
                     name: parts[0] || '',
                     brand: parts[1] || '',
-                    image: img,
+                    imageUrl: img,
                 });
                 // Inline aramayı temizle
                 hidden.value = '';

@@ -21,6 +21,7 @@
         let entered = false;  // beklerken Enter'a basıldı
         let closed = false;   // seçim yapıldı ya da liste kapatıldı; Enter formu göndermesin
         let rows = [];
+        let asked = '';       // bekleyen aramanın ya da satırların yazısı
 
         function cancel() {
             turn++;
@@ -47,6 +48,7 @@
                 return;
             }
             const mine = ++turn;
+            asked = query;
             clearTimeout(timer);
             waiting = true;
             entered = closed = false;
@@ -67,6 +69,8 @@
 
         // true: Enter aramanındır, form gönderilmez.
         function enter(index) {
+            // Kutuyu sayfa değiştirdiyse satırlar artık onun değildir.
+            if ((waiting || rows.length) && text() !== asked) cancel();
             if (waiting) entered = true;
             else if (rows[index]) choose(rows[index]);
             else return closed;
@@ -87,6 +91,20 @@
         img.src = url || PLACEHOLDER;
         return img;
     }
+
+    // Seçilen parfümün etiketi; sayfalar da bunu kullanır.
+    function createChip(p, onClear) {
+        const chip = document.createElement('span');
+        chip.className = 'perfume-chip-selected';
+        chip.innerHTML = `
+            <span class="pc-text"></span>
+            <button type="button" class="pc-clear" aria-label="Kaldır">&times;</button>`;
+        chip.prepend(perfumeImage(p.imageUrl));
+        chip.querySelector('.pc-text').textContent = `${p.name} — ${p.brand || ''}`;
+        chip.querySelector('.pc-clear').addEventListener('click', onClear);
+        return chip;
+    }
+    globalThis.PerfumeSearch.createChip = createChip;
 
     function renderResults(container, items, onPick) {
         container.innerHTML = '';
@@ -138,14 +156,7 @@
 
         function showChip(p) {
             if (!chipHolder) return;
-            const chip = document.createElement('span');
-            chip.className = 'perfume-chip-selected';
-            chip.innerHTML = `
-                <span class="pc-text"></span>
-                <button type="button" class="pc-clear" aria-label="Kaldır">&times;</button>`;
-            chip.prepend(perfumeImage(p.imageUrl));
-            chip.querySelector('.pc-text').textContent = `${p.name} — ${p.brand || ''}`;
-            chip.querySelector('.pc-clear').addEventListener('click', () => {
+            const chip = createChip(p, () => {
                 clearSelection();
                 search.cancel();
                 input.value = '';
