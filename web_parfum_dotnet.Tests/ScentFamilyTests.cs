@@ -95,7 +95,6 @@ public class ScentFamilyTests
         var top = unknown.GroupBy(a => a).OrderByDescending(g => g.Count()).Take(20)
             .Select(g => $"{g.Key} ({g.Count()})");
 
-        Console.WriteLine($"Kapsama: {coverage:P3} ({accords.Count - unknown.Count}/{accords.Count})");
         Assert.True(coverage >= 0.98, $"Kapsama {coverage:P3}. Tanınmayan: {string.Join(", ", top)}");
     }
 }

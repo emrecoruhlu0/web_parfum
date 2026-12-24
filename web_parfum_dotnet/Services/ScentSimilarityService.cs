@@ -54,6 +54,21 @@ public class ScentSimilarityService(IServiceScopeFactory scopes, ILogger<ScentSi
 
     public void Invalidate() => cache.Invalidate();
 
+    // İlk ziyaretçi beklemesin diye açılıştan sonra arka planda çağrılır. Hata uygulamayı
+    // etkilemez, dizini sonraki istek kurar.
+    public async Task WarmUpAsync()
+    {
+        try
+        {
+            var index = await GetIndexAsync();
+            _ = index.Map; // harita yerleşimi de ilk istekte hesaplanmasın
+        }
+        catch (Exception e)
+        {
+            logger.LogError(e, "Koku dizini açılışta kurulamadı, sonraki istekte yeniden denenecek.");
+        }
+    }
+
     public async Task<List<PerfumeRecommendation>> FindSimilarAsync(AppDbContext db, int perfumeId, int take = 6)
     {
         var index = await GetIndexAsync();
@@ -85,19 +100,13 @@ public class ScentSimilarityService(IServiceScopeFactory scopes, ILogger<ScentSi
     private static async Task<ScentIndex> LoadAsync(IServiceScopeFactory scopes, ILogger logger)
     {
         var watch = Stopwatch.StartNew();
-        var memoryBefore = GC.GetTotalMemory(forceFullCollection: true);
-
         var index = await BuildIndexAsync(scopes);
 
         logger.LogInformation(
-            "Koku dizini kuruldu: {Elapsed} ms, {Count} parfüm, {Memory:F1} MB ek bellek.",
-            watch.ElapsedMilliseconds,
-            index.Count,
-            (GC.GetTotalMemory(forceFullCollection: true) - memoryBefore) / (1024.0 * 1024.0));
+            "Koku dizini kuruldu: {Elapsed} ms, {Count} parfüm.", watch.ElapsedMilliseconds, index.Count);
         return index;
     }
 
-    // Ayrı metot: okunan kayıtlar bellek ölçülmeden önce serbest kalsın.
     private static async Task<ScentIndex> BuildIndexAsync(IServiceScopeFactory scopes)
     {
         using var scope = scopes.CreateScope();

@@ -104,4 +104,8 @@ using (var scope = app.Services.CreateScope())
         DbInitializer.CleanMockData(db);
 }
 
+// Koku dizini, uygulama istek almaya başladıktan sonra arka planda kurulur.
+app.Lifetime.ApplicationStarted.Register(() =>
+    _ = Task.Run(app.Services.GetRequiredService<ScentSimilarityService>().WarmUpAsync));
+
 app.Run();

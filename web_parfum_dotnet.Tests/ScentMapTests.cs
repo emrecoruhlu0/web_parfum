@@ -95,6 +95,24 @@ public class ScentMapTests
             $"aile içi {within / withinCount}, aileler arası {between / betweenCount}");
     }
 
+    // Aynı aile, aynı başlangıç yeri: grupları yalnız kuvvet yerleşimi ayırabilir.
+    [Fact]
+    public void Simulation_separates_groups_that_start_in_the_same_place()
+    {
+        var sources = Enumerable.Range(1, 40)
+            .Select(id => id % 2 == 0
+                ? Source(id, ["woody"], votes: id, "cedar", "vetiver", "pine")
+                : Source(id, ["oud"], votes: id, "saffron", "incense", "myrrh"))
+            .ToList();
+
+        var map = ScentIndex.Build(sources).Map;
+
+        var pairs = map.SelectMany(a => map.Where(b => b.Id > a.Id), (a, b) => (Same: a.Id % 2 == b.Id % 2, Distance: Distance(a, b))).ToList();
+        var within = pairs.Where(p => p.Same).Average(p => p.Distance);
+        var between = pairs.Where(p => !p.Same).Average(p => p.Distance);
+        Assert.True(between > 1.5 * within, $"grup içi {within}, gruplar arası {between}");
+    }
+
     [Fact]
     public void Outsider_lands_between_its_three_closest()
     {
