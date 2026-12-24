@@ -91,3 +91,51 @@
 @media (max-width: 767.98px) {
     .scent-profile a.accord-chip { min-height: 40px; }
 }
+
+/* Koku yakınlığı sayfası */
+.scent-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+}
+.scent-search { flex: 1 1 260px; max-width: 420px; }
+.scent-search .form-control { min-height: 44px; }
+
+.scent-selected, .scent-list li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.25rem 1rem;
+}
+.scent-selected-name, .scent-item { display: flex; flex: 1 1 0; flex-direction: column; min-width: 0; overflow-wrap: anywhere; }
+
+.scent-proximity-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; align-items: start; }
+
+.scent-list { margin: 0; padding: 0.25rem 1rem; list-style: none; }
+.scent-list li { flex-wrap: nowrap; align-items: flex-start; gap: 0.75rem; padding: 0.625rem 0; }
+.scent-list li + li { border-top: 1px solid var(--koku-mist); }
+.scent-rank { min-width: 1.5rem; line-height: 40px; font-weight: 700; text-align: right; color: var(--koku-ink-muted); }
+.scent-item-link, .scent-page-link { display: inline-flex; align-items: center; min-height: 40px; }
+.scent-item-link { flex-direction: column; align-items: flex-start; justify-content: center; align-self: flex-start; text-decoration: none; }
+.scent-item-name { font-weight: 600; color: var(--koku-ink); text-decoration: underline; }
+.scent-page-link { flex-shrink: 0; font-size: 0.875rem; font-weight: 600; white-space: nowrap; }
+.scent-item-brand { font-size: 0.875rem; color: var(--koku-ink-soft); }
+.scent-shared { font-size: 0.8125rem; color: var(--koku-ink-muted); }
+
+.scent-near-link { display: inline-flex; align-items: center; min-height: 40px; margin-top: 1rem; }
+
+/* Çizim alanı açılınca solda çizim, sağda liste */
+@media (min-width: 992px) {
+    .scent-proximity-body:has(.scent-figure:not([hidden])) { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+}
+
+/* Dar ekranda sayfa bağlantısı adın altına iner */
+@media (max-width: 575.98px) {
+    .scent-list li { flex-wrap: wrap; row-gap: 0; }
+    .scent-item { flex-basis: calc(100% - 2.25rem); }
+    .scent-list .scent-page-link { margin-left: 2.25rem; }
+}

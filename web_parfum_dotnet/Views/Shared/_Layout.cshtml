@@ -65,6 +65,12 @@
                     </a>
                 </li>
                 <li class="nav-item">
+                    <a class="nav-link sidebar-link @(ViewData["ActivePage"]?.ToString() == "Yakinlik" ? "active" : "")"
+                       asp-controller="Yakinlik" asp-action="Index">
+                        <i class="bi bi-bullseye me-2"></i> Koku yakınlığı
+                    </a>
+                </li>
+                <li class="nav-item">
                     <a class="nav-link sidebar-link @(ViewData["ActivePage"]?.ToString() == "Collection" ? "active" : "")"
                        asp-controller="Collection" asp-action="Index">
                         <i class="bi bi-collection me-2"></i> Koleksiyon

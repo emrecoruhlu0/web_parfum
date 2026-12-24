@@ -7,9 +7,14 @@
     ViewData["ContentWidth"] = "wide";
 }
 
-<div class="mb-4">
-    <h1 class="font-display mb-1">Parfüm kataloğu</h1>
-    <p class="text-muted mb-0">Giriş yapmadan ara, notaları ve akorları incele.</p>
+<div class="d-flex flex-wrap align-items-end justify-content-between gap-3 mb-4">
+    <div>
+        <h1 class="font-display mb-1">Parfüm kataloğu</h1>
+        <p class="text-muted mb-0">Giriş yapmadan ara, notaları ve akorları incele.</p>
+    </div>
+    <a class="scent-page-link" asp-controller="Yakinlik" asp-action="Index">
+        <i class="bi bi-bullseye me-2" aria-hidden="true"></i> Koku yakınlığı
+    </a>
 </div>
 <form method="get" id="filterForm" class="filter-card">
     <!-- Üst satır: büyük arama + sıralama -->
