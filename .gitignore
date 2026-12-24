@@ -20,6 +20,8 @@ Thumbs.db
 # .NET build artifacts
 web_parfum_dotnet/bin/
 web_parfum_dotnet/obj/
+web_parfum_dotnet.Tests/bin/
+web_parfum_dotnet.Tests/obj/
 *.user
 *.suo
 web_parfum_dotnet/appsettings.Development.json
