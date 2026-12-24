@@ -9,7 +9,7 @@ using WebParfum.ViewModels;
 
 namespace WebParfum.Controllers;
 
-public class PerfumesController(AppDbContext db, ICurrentUserService currentUser, UserTasteProfileService tasteProfile, CatalogQueryService catalog) : Controller
+public class PerfumesController(AppDbContext db, ICurrentUserService currentUser, ScentSimilarityService scentSimilarity, CatalogQueryService catalog) : Controller
 {
     public async Task<IActionResult> Index(PerfumeIndexViewModel filter)
     {
@@ -82,7 +82,7 @@ public class PerfumesController(AppDbContext db, ICurrentUserService currentUser
             Reviews = reviews,
             LikeCount = likeCount,
             CollectionCount = collectionCount,
-            SimilarPerfumes = await tasteProfile.FindSimilarAsync(id, take: 6),
+            SimilarPerfumes = await scentSimilarity.FindSimilarAsync(db, id, take: 6),
         };
 
         if (currentUser.IsAuthenticated && currentUser.UserId is int userId)
@@ -142,6 +142,7 @@ public class PerfumesController(AppDbContext db, ICurrentUserService currentUser
         db.Perfumes.Add(perfume);
         await db.SaveChangesAsync();
         catalog.InvalidateFacets();
+        scentSimilarity.Invalidate();
 
         return RedirectToAction(nameof(Details), new { id = perfume.Id });
     }
@@ -192,6 +193,7 @@ public class PerfumesController(AppDbContext db, ICurrentUserService currentUser
 
         await db.SaveChangesAsync();
         catalog.InvalidateFacets();
+        scentSimilarity.Invalidate();
         TempData["PerfumeUpdated"] = "Parfüm bilgileri güncellendi.";
         return RedirectToAction(nameof(Details), new { id = perfume.Id });
     }

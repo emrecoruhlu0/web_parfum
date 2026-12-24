@@ -12,7 +12,7 @@ namespace WebParfum.Controllers;
 /// Giriş gerektirmeyen salt okunur parfüm kataloğu: arama ve inceleme.
 /// </summary>
 [AllowAnonymous]
-public class KatalogController(AppDbContext db, UserTasteProfileService tasteProfile, CatalogQueryService catalog) : Controller
+public class KatalogController(AppDbContext db, ScentSimilarityService scentSimilarity, CatalogQueryService catalog) : Controller
 {
     [HttpGet]
     public async Task<IActionResult> Index(PerfumeIndexViewModel filter)
@@ -87,7 +87,7 @@ public class KatalogController(AppDbContext db, UserTasteProfileService tastePro
             Reviews = reviews,
             LikeCount = await db.Likes.CountAsync(l => l.PerfumeId == id),
             CollectionCount = await db.Collections.CountAsync(c => c.PerfumeId == id),
-            SimilarPerfumes = await tasteProfile.FindSimilarAsync(id, take: 6),
+            SimilarPerfumes = await scentSimilarity.FindSimilarAsync(db, id, take: 6),
         };
 
         return View(vm);

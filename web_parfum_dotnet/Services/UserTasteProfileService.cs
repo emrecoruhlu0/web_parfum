@@ -143,54 +143,6 @@ public class UserTasteProfileService(AppDbContext db)
             .ToList();
     }
 
-    /// <summary>
-    /// Belirli bir parfüme içerik olarak benzeyen parfümleri döndürür (item-to-item).
-    /// Giriş gerektirmez — akor + nota vektörü üzerinden cosine benzerlik.
-    /// Aynı markaya küçük bir bonus verilir.
-    /// </summary>
-    public async Task<List<PerfumeRecommendation>> FindSimilarAsync(int perfumeId, int take = 6)
-    {
-        var target = await db.Perfumes.FirstOrDefaultAsync(p => p.Id == perfumeId);
-        if (target == null) return new();
-
-        var targetVec = BuildPerfumeVector(target);
-        if (targetVec.Count == 0) return new();
-
-        var targetAccords = ExtractAccords(target).ToHashSet();
-
-        var candidates = await db.Perfumes
-            .Where(p => p.Id != perfumeId)
-            .ToListAsync();
-
-        var recos = new List<PerfumeRecommendation>();
-        foreach (var p in candidates)
-        {
-            var pVec = BuildPerfumeVector(p);
-            if (pVec.Count == 0) continue;
-
-            var sim = CosineSimilarity(targetVec, pVec);
-            if (sim <= 0) continue;
-
-            // Aynı marka küçük bonus
-            if (!string.IsNullOrEmpty(p.Brand) &&
-                string.Equals(p.Brand, target.Brand, StringComparison.OrdinalIgnoreCase))
-                sim += 0.05;
-
-            var matching = ExtractAccords(p)
-                .Where(targetAccords.Contains)
-                .Take(3)
-                .ToList();
-
-            recos.Add(new PerfumeRecommendation(p, sim, sim, 0, matching));
-        }
-
-        return recos
-            .OrderByDescending(r => r.Score)
-            .ThenByDescending(r => r.Perfume.RatingCount ?? 0)
-            .Take(take)
-            .ToList();
-    }
-
     // --- private helpers ---
 
     private async Task<List<(Perfume Perfume, double Score)>> CollectPerfumeScoresAsync(int userId)

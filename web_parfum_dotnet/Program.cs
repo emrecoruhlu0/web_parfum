@@ -40,6 +40,7 @@ builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
 builder.Services.AddScoped<INotificationService, NotificationService>();
 builder.Services.AddScoped<UserTasteProfileService>();
+builder.Services.AddSingleton<ScentSimilarityService>();
 builder.Services.AddMemoryCache();
 builder.Services.AddScoped<CatalogQueryService>();
 
