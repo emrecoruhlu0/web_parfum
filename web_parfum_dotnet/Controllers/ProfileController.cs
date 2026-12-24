@@ -141,6 +141,51 @@ public class ProfileController(AppDbContext db, ICurrentUserService currentUser,
         return View(vm);
     }
 
+    // /Profile/Followers/{username} → kullanıcıyı takip edenler
+    [HttpGet("Profile/Followers/{username}")]
+    public Task<IActionResult> Followers(string username) => FollowList(username, showFollowers: true);
+
+    // /Profile/Following/{username} → kullanıcının takip ettikleri
+    [HttpGet("Profile/Following/{username}")]
+    public Task<IActionResult> Following(string username) => FollowList(username, showFollowers: false);
+
+    private async Task<IActionResult> FollowList(string username, bool showFollowers)
+    {
+        ViewData["ActivePage"] = "Profile";
+
+        var user = await db.Users.FindByUsernameAsync(username);
+        if (user == null) return NotFound();
+
+        var meId = currentUser.UserId;
+        var follows = showFollowers
+            ? db.Follows.Where(f => f.FollowingId == user.Id)
+            : db.Follows.Where(f => f.FollowerId == user.Id);
+
+        var results = await follows
+            .OrderByDescending(f => f.CreatedAt)
+            .ThenByDescending(f => f.Id)
+            .Select(f => showFollowers ? f.Follower : f.Following)
+            .Select(u => new UserSearchResult
+            {
+                Id = u.Id,
+                Username = u.Username,
+                Bio = u.Bio,
+                IsSelf = u.Id == meId,
+                IsFollowing = db.Follows.Any(m => m.FollowerId == meId && m.FollowingId == u.Id),
+            })
+            .ToListAsync();
+
+        return base.View("FollowList", new FollowListViewModel
+        {
+            Username = user.Username,
+            IsOwnProfile = user.Id == meId,
+            ShowFollowers = showFollowers,
+            FollowersCount = await db.Follows.CountAsync(f => f.FollowingId == user.Id),
+            FollowingCount = await db.Follows.CountAsync(f => f.FollowerId == user.Id),
+            Users = results,
+        });
+    }
+
     // /Profile/View/{username}
     [HttpGet("Profile/View/{username}")]
     public async Task<IActionResult> View(string username, string? section, string? collectionStatus)
@@ -149,8 +194,7 @@ public class ProfileController(AppDbContext db, ICurrentUserService currentUser,
 
         if (string.IsNullOrWhiteSpace(username)) return NotFound();
 
-        var user = await db.Users
-            .FirstOrDefaultAsync(u => EF.Functions.ILike(u.Username, username));
+        var user = await db.Users.FindByUsernameAsync(username);
         if (user == null) return NotFound();
 
         var tab = (section ?? "collection").ToLower();

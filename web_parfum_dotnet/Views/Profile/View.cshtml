@@ -62,14 +62,16 @@
             </div>
         </div>
         <div class="profile-hero-metrics" aria-label="Profil istatistikleri">
-            <div class="profile-metric">
+            <a class="profile-metric profile-metric--link"
+               asp-action="Followers" asp-route-username="@Model.User.Username">
                 <div class="profile-metric-value">@Model.FollowersCount</div>
                 <div class="profile-metric-label">Takipçi</div>
-            </div>
-            <div class="profile-metric">
+            </a>
+            <a class="profile-metric profile-metric--link"
+               asp-action="Following" asp-route-username="@Model.User.Username">
                 <div class="profile-metric-value">@Model.FollowingCount</div>
                 <div class="profile-metric-label">Takip</div>
-            </div>
+            </a>
             <div class="profile-metric">
                 <div class="profile-metric-value">@Model.CollectionCount</div>
                 <div class="profile-metric-label">Koleksiyon</div>

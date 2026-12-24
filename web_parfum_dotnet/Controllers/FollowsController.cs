@@ -15,12 +15,11 @@ public class FollowsController(
 {
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Toggle(string username)
+    public async Task<IActionResult> Toggle(string username, string? returnUrl = null)
     {
         var followerId = currentUser.UserId!.Value;
 
-        var target = await db.Users
-            .FirstOrDefaultAsync(u => EF.Functions.ILike(u.Username, username));
+        var target = await db.Users.FindByUsernameAsync(username);
         if (target == null) return NotFound();
         if (target.Id == followerId)
         {
@@ -50,6 +49,9 @@ public class FollowsController(
             try { await notif.CreateAsync(target.Id, followerId, "follow"); }
             catch { /* ignore */ }
         }
+
+        // Kullanıcı listelerinden takip edilince listede kal
+        if (Url.IsLocalUrl(returnUrl)) return LocalRedirect(returnUrl);
 
         return RedirectToAction("View", "Profile", new { username });
     }

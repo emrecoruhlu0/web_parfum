@@ -55,8 +55,7 @@ public class MessagesController(
         ViewData["ActivePage"] = "Messages";
         var userId = currentUser.UserId!.Value;
 
-        var other = await db.Users
-            .FirstOrDefaultAsync(u => EF.Functions.ILike(u.Username, username));
+        var other = await db.Users.FindByUsernameAsync(username);
         if (other == null) return NotFound();
         if (other.Id == userId) return RedirectToAction(nameof(Index));
 
@@ -97,8 +96,7 @@ public class MessagesController(
             return RedirectToAction(nameof(Conversation), new { username });
         }
 
-        var recipient = await db.Users
-            .FirstOrDefaultAsync(u => EF.Functions.ILike(u.Username, username));
+        var recipient = await db.Users.FindByUsernameAsync(username);
         if (recipient == null) return NotFound();
         if (recipient.Id == userId)
         {

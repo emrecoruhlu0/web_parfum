@@ -1,0 +1,47 @@
+@model WebParfum.ViewModels.UserSearchResult
+
+@{
+    var followLabel = Model.IsFollowing ? "Takibi bırak" : "Takip et";
+}
+
+<div class="col-md-6 col-lg-4">
+    <div class="parfum-card user-card p-3 d-flex align-items-center gap-3">
+        <div class="profile-avatar-sm flex-shrink-0">
+            @Model.Username.Substring(0, 1).ToUpper()
+        </div>
+        <div class="flex-grow-1 min-w-0">
+            <a asp-action="View" asp-route-username="@Model.Username"
+               class="fw-semibold text-decoration-none text-dark d-block text-truncate stretched-link">
+                @Model.Username
+            </a>
+            @if (!string.IsNullOrEmpty(Model.Bio))
+            {
+                <div class="text-muted small text-truncate">@Model.Bio</div>
+            }
+        </div>
+        <div class="d-flex flex-column gap-1 flex-shrink-0 user-card-actions">
+            @if (Model.IsSelf)
+            {
+                <span class="badge bg-amber-soft text-amber">Sen</span>
+            }
+            else if (User.Identity?.IsAuthenticated == true)
+            {
+                <form asp-controller="Follows" asp-action="Toggle" method="post" class="m-0">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="username" value="@Model.Username" />
+                    <input type="hidden" name="returnUrl" value="@(Context.Request.Path + Context.Request.QueryString)" />
+                    <button type="submit"
+                            class="btn btn-sm @(Model.IsFollowing ? "btn-outline-secondary" : "btn-amber")"
+                            title="@followLabel" aria-label="@(Model.Username): @followLabel">
+                        <i class="bi @(Model.IsFollowing ? "bi-person-dash" : "bi-person-plus")"></i>
+                    </button>
+                </form>
+                <a asp-controller="Messages" asp-action="Conversation"
+                   asp-route-username="@Model.Username"
+                   class="btn btn-sm btn-outline-secondary" title="Mesaj" aria-label="@(Model.Username): Mesaj gönder">
+                    <i class="bi bi-chat"></i>
+                </a>
+            }
+        </div>
+    </div>
+</div>

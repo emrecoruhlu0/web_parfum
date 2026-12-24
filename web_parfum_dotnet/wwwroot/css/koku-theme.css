@@ -159,6 +159,12 @@ a:hover > .koku-card, a:hover > .parfum-card, .feed-card:hover { border-color: v
 .avatar-sm, .avatar-lg, .profile-avatar-sm, .profile-avatar-lg, .community-avatar, .community-avatar-lg { background: var(--koku-resin); color: #fff; }
 .profile-metric { background: none; border: 0; }
 .profile-metric-value { font-family: var(--koku-display); font-size: 1.75rem; }
+.profile-metric--link { display: block; text-decoration: none; transition: background 0.15s ease; }
+.profile-metric--link:hover { background: var(--koku-resin-soft); }
+.profile-metric--link:hover .profile-metric-label { color: var(--koku-resin); }
+.user-card { position: relative; height: 100%; }
+.user-card:hover { box-shadow: var(--koku-shadow-md); }
+.user-card-actions { position: relative; z-index: 2; }
 .notification-item.unread { background: color-mix(in srgb, var(--koku-sillage) 14%, #fff); border-left-color: transparent; }
 
 /* Giriş */
