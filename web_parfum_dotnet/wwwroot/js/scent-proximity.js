@@ -31,6 +31,7 @@
 
     let data = JSON.parse(page.querySelector('script[data-scent-proximity]').textContent);
     let mapPoints = null;
+    let mapLoading = null;
     let view = null;       // çizili görünüm
     let wantedView = null; // son istenen; harita verisi beklenirken view'dan farklıdır
     let fullWidth = 0;     // geniş çizimin sığması için gereken px
@@ -55,6 +56,11 @@
         const response = await fetch(`${page.dataset.page}/${path}`, { headers: { Accept: 'application/json' } });
         if (!response.ok) throw new Error(`${path}: ${response.status}`);
         return response.json();
+    }
+
+    function loadMap() {
+        mapLoading ??= getJson('Map').finally(() => { mapLoading = null; });
+        return mapLoading;
     }
 
     // --- Hata yazısı ---
@@ -223,9 +229,10 @@
     // --- Seçim ---
 
     const loadData = globalThis.ScentGeometry.latestOnly(id => getJson(id ? `Data?id=${id}` : 'Data'));
-    const addressId = () => new URLSearchParams(location.search).get('id');
+    // Seçim geçmiş kaydında durur: adres /Yakinlik/Index/123 ya da id'siz de olabilir.
+    history.replaceState({ id: data.selected.id }, '');
 
-    // id null ise sayfanın varsayılanı. push: false geri/ileri tuşu içindir.
+    // push: false geri/ileri tuşu içindir.
     async function select(id, push) {
         let next;
         try {
@@ -239,9 +246,11 @@
         const hadFocus = body.contains(document.activeElement) || error.contains(document.activeElement);
         data = next;
         clearError('data');
-        if (push && addressId() !== String(id)) history.pushState(null, '', `${page.dataset.page}?id=${id}`);
+        if (push && history.state?.id !== id) history.pushState({ id }, '', `${page.dataset.page}?id=${id}`);
         writePage();
         draw();
+        if (!data.neighbors.length) clearError('map');
+        else if (view !== wantedView) showView(wantedView, false); // harita bekliyordu
         announce.textContent = `Seçilen parfüm: ${Visuals.fullName(data.selected)}`;
         search.reset();
         search.elements.id.value = '';
@@ -251,21 +260,26 @@
 
     async function showView(next, save) {
         wantedView = next;
+        if (!data.neighbors.length) return; // çizilecek bir şey yok; seçim değişince bakılır
         if (next === 'harita' && !mapPoints) {
             try {
-                mapPoints = await getJson('Map');
+                mapPoints = await loadMap();
             } catch {
-                if (wantedView !== next) return;
+                if (wantedView !== next || !data.neighbors.length) return;
                 showError('map', () => showView(next, save));
                 if (!view) { view = 'cark'; draw(); }
+                wantedView = view;
                 return;
             }
             if (wantedView !== next) return;
         }
+        const hadFocus = error.contains(document.activeElement);
         clearError('map');
         view = next;
         if (save) saveChoice(next);
         draw();
+        // "Yeniden dene" silindi; odak açılan görünümün düğmesinden sürer.
+        if (hadFocus && error.hidden) views.querySelector(`[data-view="${next}"]`).focus();
     }
 
     views.addEventListener('click', e => {
@@ -284,7 +298,7 @@
         e.preventDefault(); // sayfa yenilenmeden değişir
         select(e.detail.id, true);
     });
-    window.addEventListener('popstate', () => select(addressId(), false));
+    window.addEventListener('popstate', e => select(e.state?.id ?? null, false));
 
     const saved = readChoice();
     showView(Object.hasOwn(VIEWS, saved ?? '') ? saved : 'cark', false);

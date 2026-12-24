@@ -124,6 +124,36 @@
         return best;
     }
 
+    // Numaralı noktanın alanı arka plandakilerden önce gelir; altta başka nokta olsa da o seçilir.
+    const pickDot = (numbered, background, x, y) => nearest(numbered, x, y) ?? nearest(background, x, y);
+
+    // Adı ortadaki daireye en çok üç satırda sığdırır: [{ text, y }]. Satır aralığı ve
+    // satıra düşen harf, yazı boyundan ve dairenin o yükseklikteki eninden gelir.
+    function hubLines(name, radius, font) {
+        const room = y => {
+            const half = Math.sqrt(Math.max(0, radius ** 2 - (Math.abs(y) + 0.36 * font) ** 2));
+            return Math.floor(2 * half / (0.6 * font)); // kalın harfin ortalama eni
+        };
+        const cut = (text, width) => text.length > width ? `${text.slice(0, width - 1).trimEnd()}…` : text;
+        const step = 1.15 * font;
+        const words = name.trim().split(/\s+/).map(word => cut(word, room(step / 2)));
+
+        for (let count = 1; ; count++) {
+            let rest = words;
+            const lines = [...Array(count)].map((_, i) => {
+                const y = (i - (count - 1) / 2) * step;
+                let taken = 0;
+                while (taken < rest.length && rest.slice(0, taken + 1).join(' ').length <= room(y)) taken++;
+                // Üçüncü satır da yetmezse kalan kısalır.
+                if (count === 3) taken = i === 2 ? rest.length : Math.max(taken, 1);
+                const text = cut(rest.slice(0, taken).join(' '), room(y));
+                rest = rest.slice(taken);
+                return { text, y };
+            });
+            if (!rest.length) return lines.filter(line => line.text);
+        }
+    }
+
     // Yalnız son çağrının sonucu (ya da hatası) geçerlidir; eskiler undefined döner.
     function latestOnly(fn) {
         let last = 0;
@@ -140,6 +170,6 @@
     }
 
     globalThis.ScentGeometry = {
-        sectorAngle, fillRadii, placeNeighbors, spread, nearest, latestOnly,
+        sectorAngle, fillRadii, placeNeighbors, spread, nearest, pickDot, hubLines, latestOnly,
     };
 })();

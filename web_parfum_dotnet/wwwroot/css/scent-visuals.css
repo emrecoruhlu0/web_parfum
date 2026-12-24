@@ -93,6 +93,7 @@
 }
 
 /* Koku yakınlığı sayfası */
+.scent-topbar-link { display: inline-flex; align-items: center; justify-content: center; min-width: 40px; min-height: 40px; }
 .scent-toolbar {
     display: flex;
     flex-wrap: wrap;
@@ -130,7 +131,7 @@
 
 /* Yakınlık çizimleri */
 /* Odaklanınca telefondaki yapışkan üst çubuğun altında kalmasın */
-.scent-error, .scent-selected h2 { scroll-margin-top: 88px; }
+.scent-error, .scent-selected h2, .scent-views button { scroll-margin-top: 88px; }
 .scent-proximity-body[hidden], .scent-list li[hidden] { display: none; }
 .scent-proximity .scent-selected h2:focus { outline: none; }
 .scent-proximity .scent-selected h2:focus-visible { outline: 2px solid var(--koku-resin); outline-offset: 4px; border-radius: 4px; }

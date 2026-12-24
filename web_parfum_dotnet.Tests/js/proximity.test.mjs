@@ -86,6 +86,40 @@ test('nearest picks the closest dot whose touch area holds the point', () => {
   assert.equal(G.nearest(dots, 60, 0), null);
 });
 
+test('a numbered dot wins over a nearer background dot, nothing under the selected one is picked', () => {
+  const numbered = { id: 1, x: 0, y: 0, r: 13, hit: 24 };
+  const selected = { id: null, x: 100, y: 0, r: 13, hit: 13 };
+  const small = [{ id: 2, x: 20, y: 0, r: 3.5, hit: 24 }, { id: 3, x: 50, y: 0, r: 3.5, hit: 24 }, { id: 4, x: 105, y: 0, r: 3.5, hit: 24 }];
+  const pick = x => G.pickDot([numbered, selected], small, x, 0)?.id;
+  assert.equal(pick(20), 1);
+  assert.equal(pick(30), 2);
+  assert.equal(pick(38), 3);
+  assert.equal(pick(104), null);
+  assert.equal(pick(300), undefined);
+});
+
+test('hub name lines fit the hub at every font size', () => {
+  const names = ['Alien', 'cool water ocean radiance', 'narciso rodriguez for her eau de parfum',
+    'Emporio Armani   Stronger With You', 'Supercalifragilistic', 'Sauvage'];
+  for (const font of [14, 17, 20.4]) {
+    for (const name of names) {
+      const radius = 3.2 * font;
+      const lines = G.hubLines(name, radius, font);
+      assert.ok(lines.length >= 1 && lines.length <= 3);
+      lines.forEach(({ text, y }, i) => {
+        const reach = Math.hypot(text.length * font * 0.3, Math.abs(y) + font * 0.36);
+        assert.ok(reach <= radius, `${text} (${font}): ${reach} > ${radius}`);
+        if (i) assert.ok(y - lines[i - 1].y >= 1.1 * font);
+      });
+    }
+  }
+  const texts = (name, font) => G.hubLines(name, 3.2 * font, font).map(l => l.text);
+  assert.deepEqual(texts('Alien', 14), ['Alien']);
+  assert.deepEqual(texts('cool water', 20), ['cool water']);
+  assert.match(texts('narciso rodriguez for her eau de parfum', 14).at(-1), /…$/);
+  assert.match(texts('Supercalifragilistic', 14)[0], /…$/);
+});
+
 test('latestOnly drops stale results', async () => {
   const jobs = [];
   const run = G.latestOnly(name => new Promise((resolve, reject) => jobs.push({ name, resolve, reject })));

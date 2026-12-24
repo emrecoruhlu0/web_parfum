@@ -126,7 +126,14 @@ else if (ViewData["PublicCatalog"] as bool? == true)
 {
     <header class="public-topbar">
         <a class="brand" asp-controller="Katalog" asp-action="Index">Koku.</a>
-        <span class="public-topbar-label">Katalog</span>
+        @if (ViewData["ActivePage"]?.ToString() == "Yakinlik")
+        {
+            <a class="public-topbar-label scent-topbar-link" asp-controller="Katalog" asp-action="Index">Katalog</a>
+        }
+        else
+        {
+            <span class="public-topbar-label">Katalog</span>
+        }
         <a class="btn btn-koku btn-sm ms-auto" asp-controller="Auth" asp-action="Login">Giriş yap</a>
     </header>
     <main class="app-main app-main--public">

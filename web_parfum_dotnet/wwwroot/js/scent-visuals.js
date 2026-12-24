@@ -199,11 +199,18 @@
         node.dispatchEvent(new CustomEvent('scent-pick', { bubbles: true, detail: { id } }));
 
     // Alanlar üst üste gelebildiği için basılan öğe değil, en yakın nokta seçilir.
-    function listenPicks(root, dots) {
+    // id'si null olan nokta seçilmez, yalnız altındakileri örter.
+    function listenPicks(root, dots, background = []) {
         root.addEventListener('click', e => {
+            // Ekran okuyucunun ya da click() çağrısının koordinatı yoktur (0, 0).
+            if (!e.clientX && !e.clientY) {
+                const target = e.target.closest('[data-id]');
+                if (target) emitPick(root, Number(target.dataset.id));
+                return;
+            }
             const at = new DOMPoint(e.clientX, e.clientY).matrixTransform(root.getScreenCTM().inverse());
-            const dot = G.nearest(dots, at.x, at.y);
-            if (dot) emitPick(root, dot.id);
+            const dot = G.pickDot(dots, background, at.x, at.y);
+            if (dot && dot.id !== null) emitPick(root, dot.id);
         });
         root.addEventListener('keydown', e => {
             const target = e.target.closest('[data-id]');
@@ -228,29 +235,28 @@
         return group;
     }
 
-    // Adı ortadaki daireye sığacak en çok üç satıra böler.
-    function wrapName(name, width) {
-        const lines = [];
-        for (const word of name.split(/\s+/)) {
-            const last = lines.length - 1;
-            if (last >= 0 && `${lines[last]} ${word}`.length <= width) lines[last] += ` ${word}`;
-            else lines.push(word);
-        }
-        const shown = lines.slice(0, 3);
-        if (lines.length > 3) shown[2] += '…';
-        return shown.map(line => line.length > width ? `${line.slice(0, width - 1)}…` : line);
-    }
+    // Orta dairenin yarıçapı en az bu kadar yazı boyudur (üç satır sığsın diye).
+    const HUB_PER_FONT = 3.3;
 
     // Dar ekranda aile adları yerine harf yazar; karşılığı çizimin altındaki listededir.
     const familyLetter = family => String.fromCharCode(65 + family);
 
     function neighborWheel(data, compact = false) {
         const size = compact ? { inner: 60, outer: 135, dot: 13 } : { inner: 66, outer: 180, dot: 13 };
-        const { outer, points } = G.placeNeighbors(data.neighbors.map(n => ({
+        const items = data.neighbors.map(n => ({
             similarity: n.similarity, dominant: n.perfume.dominant, families: n.perfume.families,
-        })), size);
-        const rim = outer + size.dot + 3;
-        const halfWidth = rim + (compact ? 30 : 76);
+        }));
+        let outer, points, rim, halfWidth, font;
+        // Çizim genişledikçe yazı, yazı büyüdükçe orta daire büyür; birkaç turda durulur.
+        for (; ;) {
+            ({ outer, points } = G.placeNeighbors(items, size));
+            rim = outer + size.dot + 3;
+            halfWidth = rim + (compact ? 30 : 76);
+            font = textSize(2 * halfWidth, compact);
+            const needed = Math.ceil(HUB_PER_FONT * font) + size.dot + 6;
+            if (needed <= size.inner) break;
+            size.inner = needed;
+        }
         const halfHeight = rim + (compact ? 30 : 34);
         const root = pickableSvg(
             { x: -halfWidth, y: -halfHeight, width: 2 * halfWidth, height: 2 * halfHeight },
@@ -274,11 +280,9 @@
         });
 
         root.append(el('circle', { class: 'scent-hub', cx: 0, cy: 0, r: core - 2, stroke: hexOf(data.selected.dominant) }));
-        const lines = wrapName(data.selected.name, compact ? 9 : 11);
-        lines.forEach((line, i) => root.append(el('text', {
-            class: 'scent-hub-name', x: 0, y: (i - (lines.length - 1) / 2) * (compact ? 15 : 17),
-            'dominant-baseline': 'central', 'text-anchor': 'middle',
-        }, line)));
+        G.hubLines(data.selected.name, core - 4, font).forEach(({ text, y }) => root.append(el('text', {
+            class: 'scent-hub-name', x: 0, y, 'dominant-baseline': 'central', 'text-anchor': 'middle',
+        }, text)));
 
         const dots = [];
         points.forEach((p, i) => {
@@ -311,7 +315,9 @@
         const selected = front.find(dot => dot.number === 0);
         const neighbors = front.filter(dot => dot.number > 0);
 
-        const dots = [...neighbors];
+        // Seçilenin üstüne basınca altındaki nokta seçilmesin.
+        const covering = selected ? [...neighbors, { ...selected, id: null, hit: r }] : neighbors;
+        const background = [];
         const shown = new Set(front.map(dot => dot.id));
         for (const perfume of points) {
             if (shown.has(perfume.id)) continue;
@@ -323,7 +329,7 @@
             root.append(circle);
             // Öne çıkan bir noktanın altında kalan seçilemez.
             if (front.every(dot => Math.hypot(dot.x - spot.x, dot.y - spot.y) > r + small)) {
-                dots.push({ ...spot, id: perfume.id, r: small, hit: 3 * small });
+                background.push({ ...spot, id: perfume.id, r: small, hit: hitRadius(size, compact) });
             }
         }
 
@@ -338,7 +344,7 @@
                 class: 'scent-map-selected', cx: selected.x, cy: selected.y, r, fill: hexOf(data.selected.dominant),
             }), mapLabel(selected, front, size, textSize(size, compact)));
         }
-        listenPicks(root, dots);
+        listenPicks(root, covering, background);
         return root;
     }
 
