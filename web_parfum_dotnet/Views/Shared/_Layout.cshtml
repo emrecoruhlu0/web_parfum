@@ -39,12 +39,20 @@
         <nav class="sidebar" id="sidebarNav">
             <a class="sidebar-brand" asp-controller="Feed" asp-action="Index">Koku.</a>
             <ul class="nav flex-column gap-1 flex-grow-1">
+                <li class="sidebar-group-label">Günlük</li>
                 <li class="nav-item">
                     <a class="nav-link sidebar-link @(ViewData["ActivePage"]?.ToString() == "Feed" ? "active" : "")"
                        asp-controller="Feed" asp-action="Index">
                         <i class="bi bi-house-door me-2"></i> Ana Akış
                     </a>
                 </li>
+                <li class="nav-item">
+                    <a class="nav-link sidebar-link @(ViewData["ActivePage"]?.ToString() == "DailyLog" ? "active" : "")"
+                       asp-controller="DailyLog" asp-action="Index">
+                        <i class="bi bi-calendar3 me-2"></i> Günlük Log
+                    </a>
+                </li>
+                <li class="sidebar-group-label">Koleksiyon</li>
                 <li class="nav-item">
                     <a class="nav-link sidebar-link @(ViewData["ActivePage"]?.ToString() == "Discover" ? "active" : "")"
                        asp-controller="Perfumes" asp-action="Index">
@@ -57,12 +65,7 @@
                         <i class="bi bi-collection me-2"></i> Koleksiyon
                     </a>
                 </li>
-                <li class="nav-item">
-                    <a class="nav-link sidebar-link @(ViewData["ActivePage"]?.ToString() == "DailyLog" ? "active" : "")"
-                       asp-controller="DailyLog" asp-action="Index">
-                        <i class="bi bi-calendar3 me-2"></i> Günlük Log
-                    </a>
-                </li>
+                <li class="sidebar-group-label">Sosyal</li>
                 <li class="nav-item">
                     <a class="nav-link sidebar-link @(ViewData["ActivePage"]?.ToString() == "Communities" ? "active" : "")"
                        asp-controller="Communities" asp-action="Index">
@@ -102,7 +105,9 @@
         </nav>
 
         <main class="app-main">
-            @RenderBody()
+            <div class="app-content @(ViewData["ContentWidth"]?.ToString() == "wide" ? "app-content--wide" : "")">
+                @RenderBody()
+            </div>
         </main>
     </div>
 }
@@ -114,7 +119,7 @@ else if (ViewData["PublicCatalog"] as bool? == true)
         <a class="btn btn-koku btn-sm ms-auto" asp-controller="Auth" asp-action="Login">Giriş yap</a>
     </header>
     <main class="app-main app-main--public">
-        <div class="container-fluid px-0" style="max-width:1080px">
+        <div class="app-content @(ViewData["ContentWidth"]?.ToString() == "wide" ? "app-content--wide" : "")">
             @RenderBody()
         </div>
     </main>

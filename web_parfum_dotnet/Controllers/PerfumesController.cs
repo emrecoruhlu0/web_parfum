@@ -133,6 +133,7 @@ public class PerfumesController(AppDbContext db, ICurrentUserService currentUser
                 .FirstOrDefaultAsync(r => r.PerfumeId == id && r.UserId == userId);
         }
 
+        vm.CanEditCatalog = currentUser.CanEditCatalog;
         return View(vm);
     }
 
@@ -140,6 +141,7 @@ public class PerfumesController(AppDbContext db, ICurrentUserService currentUser
     [HttpGet]
     public IActionResult Create()
     {
+        if (!currentUser.CanEditCatalog) return Forbid();
         ViewData["ActivePage"] = "Discover";
         return View(new PerfumeCreateViewModel());
     }
@@ -149,7 +151,9 @@ public class PerfumesController(AppDbContext db, ICurrentUserService currentUser
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(PerfumeCreateViewModel model)
     {
+        if (!currentUser.CanEditCatalog) return Forbid();
         ViewData["ActivePage"] = "Discover";
+        NormalizeImageUrl(model);
         if (!ModelState.IsValid) return View(model);
 
         var perfume = new Perfume
@@ -175,6 +179,92 @@ public class PerfumesController(AppDbContext db, ICurrentUserService currentUser
         await db.SaveChangesAsync();
 
         return RedirectToAction(nameof(Details), new { id = perfume.Id });
+    }
+
+    [Authorize]
+    [HttpGet]
+    public async Task<IActionResult> Edit(int id)
+    {
+        if (!currentUser.CanEditCatalog) return Forbid();
+        ViewData["ActivePage"] = "Discover";
+
+        var perfume = await db.Perfumes.FirstOrDefaultAsync(p => p.Id == id);
+        if (perfume == null) return NotFound();
+
+        return View(ToFormModel(perfume));
+    }
+
+    [Authorize]
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Edit(int id, PerfumeCreateViewModel model)
+    {
+        if (!currentUser.CanEditCatalog) return Forbid();
+        ViewData["ActivePage"] = "Discover";
+        if (id <= 0) return BadRequest();
+
+        NormalizeImageUrl(model);
+        if (!ModelState.IsValid) return View(model);
+
+        var perfume = await db.Perfumes.FirstOrDefaultAsync(p => p.Id == id);
+        if (perfume == null) return NotFound();
+
+        perfume.SourceKey ??= DbInitializer.SyncKey(perfume.Name, perfume.Brand, perfume.Year);
+        perfume.Name = model.Name.Trim();
+        perfume.Brand = model.Brand.Trim();
+        perfume.Country = EmptyToNull(model.Country);
+        perfume.Gender = EmptyToNull(model.Gender);
+        perfume.Year = model.Year;
+        perfume.TopNotes = EmptyToNull(model.TopNotes);
+        perfume.MiddleNotes = EmptyToNull(model.MiddleNotes);
+        perfume.BaseNotes = EmptyToNull(model.BaseNotes);
+        perfume.Accord1 = EmptyToNull(model.Accord1);
+        perfume.Accord2 = EmptyToNull(model.Accord2);
+        perfume.Accord3 = EmptyToNull(model.Accord3);
+        perfume.Accord4 = EmptyToNull(model.Accord4);
+        perfume.Accord5 = EmptyToNull(model.Accord5);
+        perfume.ImageUrl = EmptyToNull(model.ImageUrl);
+
+        await db.SaveChangesAsync();
+        TempData["PerfumeUpdated"] = "Parfüm bilgileri güncellendi.";
+        return RedirectToAction(nameof(Details), new { id = perfume.Id });
+    }
+
+    private static PerfumeCreateViewModel ToFormModel(Perfume perfume) => new()
+    {
+        Name = perfume.Name,
+        Brand = perfume.Brand,
+        Country = perfume.Country,
+        Gender = perfume.Gender,
+        Year = perfume.Year,
+        TopNotes = perfume.TopNotes,
+        MiddleNotes = perfume.MiddleNotes,
+        BaseNotes = perfume.BaseNotes,
+        Accord1 = perfume.Accord1,
+        Accord2 = perfume.Accord2,
+        Accord3 = perfume.Accord3,
+        Accord4 = perfume.Accord4,
+        Accord5 = perfume.Accord5,
+        ImageUrl = perfume.ImageUrl,
+    };
+
+    private static string? EmptyToNull(string? value)
+    {
+        var trimmed = value?.Trim();
+        return string.IsNullOrEmpty(trimmed) ? null : trimmed;
+    }
+
+    private void NormalizeImageUrl(PerfumeCreateViewModel model)
+    {
+        model.ImageUrl = EmptyToNull(model.ImageUrl);
+        if (model.ImageUrl is null) return;
+
+        var url = model.ImageUrl;
+        var ok = url.StartsWith('/')
+                 || url.StartsWith("https://", StringComparison.OrdinalIgnoreCase)
+                 || url.StartsWith("http://", StringComparison.OrdinalIgnoreCase);
+        if (!ok)
+            ModelState.AddModelError(nameof(model.ImageUrl), "Resim adresi / ile veya http(s):// ile başlamalı.");
     }
 
     // Autocomplete endpoint — kullanıldığı yerler: DailyLog modal, Community post,

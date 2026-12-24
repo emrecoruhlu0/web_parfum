@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.EntityFrameworkCore;
 using WebParfum.Data;
@@ -7,6 +8,13 @@ using WebParfum.Hubs;
 using WebParfum.Services;
 
 var builder = WebApplication.CreateBuilder(args);
+
+// Windows Event Log ve kullanıcı profili yazma izni gerektirmeden çalışabilsin.
+builder.Logging.ClearProviders();
+builder.Logging.AddConsole();
+builder.Services.AddDataProtection()
+    .PersistKeysToFileSystem(new DirectoryInfo(
+        Path.Combine(builder.Environment.ContentRootPath, ".data-protection-keys")));
 
 // Reverse proxy (Cloudflare, Nginx, vb.) arkasında doğru scheme/IP almak için
 builder.Services.Configure<ForwardedHeadersOptions>(options =>
@@ -36,6 +44,7 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
     {
         options.LoginPath = "/Auth/Login";
         options.LogoutPath = "/Auth/Logout";
+        options.AccessDeniedPath = "/Auth/AccessDenied";
         options.ExpireTimeSpan = TimeSpan.FromDays(7);
         options.SlidingExpiration = true;
     });
@@ -57,6 +66,10 @@ if (!app.Environment.IsProduction())
 {
     app.UseHttpsRedirection();
 }
+
+// Parfüm görselleri image'a girmez, volume ile bağlanır; build manifest'inde
+// olmadıkları için MapStaticAssets yerine UseStaticFiles sunar.
+app.UseStaticFiles();
 
 app.UseRouting();
 

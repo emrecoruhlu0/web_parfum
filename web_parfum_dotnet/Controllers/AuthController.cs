@@ -19,10 +19,12 @@ public class AuthController(AppDbContext db) : Controller
     {
         if (!ModelState.IsValid) return View(model);
 
-        var user = await db.Users.FirstOrDefaultAsync(u => u.Email == model.Email);
+        var login = model.Email.Trim();
+        var user = await db.Users.FirstOrDefaultAsync(u => u.Email == login)
+            ?? await db.Users.FirstOrDefaultAsync(u => u.Username == login);
         if (user == null || !BCrypt.Net.BCrypt.Verify(model.Password, user.PasswordHash))
         {
-            ModelState.AddModelError(string.Empty, "E-posta veya şifre hatalı.");
+            ModelState.AddModelError(string.Empty, "E-posta/kullanıcı adı veya şifre hatalı.");
             return View(model);
         }
 
@@ -43,7 +45,8 @@ public class AuthController(AppDbContext db) : Controller
             ModelState.AddModelError("Email", "Bu e-posta zaten kullanılıyor.");
             return View(model);
         }
-        if (await db.Users.AnyAsync(u => u.Username == model.Username))
+        var usernameLower = model.Username.ToLowerInvariant();
+        if (await db.Users.AnyAsync(u => u.Username.ToLower() == usernameLower))
         {
             ModelState.AddModelError("Username", "Bu kullanıcı adı zaten alınmış.");
             return View(model);
@@ -68,6 +71,13 @@ public class AuthController(AppDbContext db) : Controller
     {
         await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
         return RedirectToAction("Login");
+    }
+
+    [HttpGet]
+    public IActionResult AccessDenied()
+    {
+        Response.StatusCode = StatusCodes.Status403Forbidden;
+        return View();
     }
 
     private async Task SignInUser(User user)

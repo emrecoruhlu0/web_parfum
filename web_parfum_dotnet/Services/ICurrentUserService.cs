@@ -1,5 +1,6 @@
 using System.Security.Claims;
 using Microsoft.AspNetCore.Http;
+using WebParfum.Data;
 
 namespace WebParfum.Services;
 
@@ -8,9 +9,10 @@ public interface ICurrentUserService
     int? UserId { get; }
     string? Username { get; }
     bool IsAuthenticated { get; }
+    bool CanEditCatalog { get; }
 }
 
-public class CurrentUserService(IHttpContextAccessor httpContextAccessor) : ICurrentUserService
+public class CurrentUserService(IHttpContextAccessor httpContextAccessor, AppDbContext db) : ICurrentUserService
 {
     public int? UserId
     {
@@ -26,4 +28,8 @@ public class CurrentUserService(IHttpContextAccessor httpContextAccessor) : ICur
 
     public bool IsAuthenticated =>
         httpContextAccessor.HttpContext?.User.Identity?.IsAuthenticated ?? false;
+
+    // Cookie'ye değil DB'ye bakılır: yetki geri alınınca hemen geçerli olur.
+    public bool CanEditCatalog =>
+        UserId is int id && db.Users.Any(u => u.Id == id && u.IsEditor);
 }

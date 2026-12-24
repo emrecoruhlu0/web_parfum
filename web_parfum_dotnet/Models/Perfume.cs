@@ -31,6 +31,10 @@ public class Perfume
 
     public string? ImageUrl { get; set; }
 
+    // Elle düzenlenen kaydın düzenlemeden önceki ad/marka/yıl anahtarı; CSV sync'i
+    // adı değişmiş kaydı bununla tanır. Hiç düzenlenmemiş kayıtlarda null.
+    public string? SourceKey { get; set; }
+
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
     // PostgreSQL GENERATED STORED column'lar (perfume_normalize fonksiyonuyla).

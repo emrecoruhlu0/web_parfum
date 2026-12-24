@@ -1,18 +1,25 @@
 @model WebParfum.ViewModels.PerfumeIndexViewModel
+@inject WebParfum.Services.ICurrentUserService CurrentUser
 
 @{
     ViewData["Title"] = "Keşfet";
+    ViewData["ActivePage"] = "Discover";
+    ViewData["ContentWidth"] = "wide";
 }
 
-<div class="d-flex justify-content-between align-items-end mb-4 flex-wrap gap-2">
-    <div>
-        <h2 class="font-display mb-1">Keşfet</h2>
-    </div>
-    @if (User.Identity?.IsAuthenticated == true)
+<div class="page-toolbar-row">
+    @await Html.PartialAsync("_PageToolbar", new PageToolbarViewModel {
+        Eyebrow = "Katalog",
+        Title = "Keşfet",
+        Subtitle = "Akor, marka ve notaya göre ara."
+    })
+    @if (CurrentUser.CanEditCatalog)
     {
-        <a asp-action="Create" class="btn btn-koku btn-sm">
-            <i class="bi bi-plus-lg me-1"></i> Yeni Parfüm Ekle
-        </a>
+        <div class="page-toolbar-actions">
+            <a asp-action="Create" class="btn btn-koku btn-sm">
+                <i class="bi bi-plus-lg me-1"></i> Yeni parfüm
+            </a>
+        </div>
     }
 </div>
 

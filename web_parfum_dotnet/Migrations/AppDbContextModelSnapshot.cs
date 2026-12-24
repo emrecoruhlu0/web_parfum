@@ -386,6 +386,9 @@ namespace WebParfum.Migrations
                         .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("text");
 
+                    b.Property<string>("SourceKey")
+                        .HasColumnType("text");
+
                     b.Property<string>("TopNotes")
                         .HasColumnType("text");
 
@@ -484,6 +487,9 @@ namespace WebParfum.Migrations
                         .IsRequired()
                         .HasMaxLength(255)
                         .HasColumnType("character varying(255)");
+
+                    b.Property<bool>("IsEditor")
+                        .HasColumnType("boolean");
 
                     b.Property<string>("PasswordHash")
                         .IsRequired()

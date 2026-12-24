@@ -27,3 +27,16 @@ web_parfum_dotnet/appsettings.Development.json
 # Kaggle dataset (yedek zip ve açılmış klasör — CSV repo'da var)
 archive/
 archive.zip
+
+# Oturum çerezi imzalama anahtarları (gizli)
+.data-protection-keys/
+
+# Yerel dotnet CLI dosyaları ve geçici sorgu
+.dotnet-cli-run/
+/tmp_hyphen_check.sql
+
+# Ham veri setleri ve parfüm görselleri (~1,8 GB) — betikler repo'da kalır
+web_parfum_dotnet/Data/external/*
+!web_parfum_dotnet/Data/external/*.py
+!web_parfum_dotnet/Data/external/README.md
+web_parfum_dotnet/wwwroot/images/perfumes/

@@ -1,0 +1,13 @@
+@model WebParfum.ViewModels.PageToolbarViewModel
+
+<div class="page-toolbar-text">
+    @if (!string.IsNullOrEmpty(Model.Eyebrow))
+    {
+        <p class="page-eyebrow mb-0">@Model.Eyebrow</p>
+    }
+    <h1 class="page-title font-display">@Model.Title</h1>
+    @if (!string.IsNullOrEmpty(Model.Subtitle))
+    {
+        <p class="page-subtitle">@Model.Subtitle</p>
+    }
+</div>

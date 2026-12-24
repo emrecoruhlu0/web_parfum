@@ -1,0 +1,12 @@
+@{
+    ViewData["Title"] = "Yetkin yok";
+}
+
+@await Html.PartialAsync("_EmptyState", new EmptyStateViewModel {
+    Icon = "bi-lock",
+    Title = "Bu sayfa için yetkin yok",
+    Description = "Parfüm ekleme ve düzenleme yalnızca katalog editörlerine açık.",
+    ActionText = "Kataloğa dön",
+    ActionController = "Perfumes",
+    ActionName = "Index"
+})

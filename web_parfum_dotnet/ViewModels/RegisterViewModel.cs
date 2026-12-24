@@ -6,6 +6,7 @@ public class RegisterViewModel
 {
     [Required(ErrorMessage = "Kullanıcı adı zorunludur")]
     [MaxLength(50)]
+    [RegularExpression(@"^[^@]+$", ErrorMessage = "Kullanıcı adı @ içeremez")]
     public string Username { get; set; } = string.Empty;
 
     [Required(ErrorMessage = "E-posta zorunludur")]

@@ -4,6 +4,7 @@
 
 @{
     ViewData["Title"] = Model.Perfume.Name;
+    ViewData["ContentWidth"] = "wide";
 }
 
 @functions {
@@ -23,9 +24,14 @@
     }
 }
 
-<div class="row g-4">
-    <div class="col-md-4">
-        <div class="koku-card perfume-detail-panel overflow-hidden">
+@if (TempData["PerfumeUpdated"] is string updatedMsg)
+{
+    <div class="alert alert-success py-2">@updatedMsg</div>
+}
+
+<div class="perfume-detail-layout">
+    <aside>
+        <div class="koku-card perfume-detail-panel">
             @await Html.PartialAsync("_PerfumeImage", new PerfumeImageViewModel {
                 ImageUrl = Model.Perfume.ImageUrl,
                 Name = Model.Perfume.Name,
@@ -33,8 +39,19 @@
                 Variant = "detail"
             })
             <div class="p-4">
-                <h3 class="font-display mb-1">@Model.Perfume.Name</h3>
-                <p class="text-muted">@Model.Perfume.Brand</p>
+                <div class="d-flex align-items-start justify-content-between gap-2">
+                    <div>
+                        <p class="detail-brand-line mb-0">@Model.Perfume.Brand</p>
+                        <h1 class="detail-name font-display">@Model.Perfume.Name</h1>
+                    </div>
+                    @if (Model.CanEditCatalog)
+                    {
+                        <a asp-action="Edit" asp-route-id="@Model.Perfume.Id"
+                           class="btn btn-sm btn-outline-secondary flex-shrink-0 mt-1">
+                            <i class="bi bi-pencil me-1"></i> Düzenle
+                        </a>
+                    }
+                </div>
 
                 <div class="d-flex flex-wrap gap-2 mb-3">
                     @if (Model.Perfume.Year.HasValue)
@@ -114,48 +131,39 @@
                 }
             </div>
         </div>
-    </div>
+    </aside>
 
-    <div class="col-md-8">
+    <div>
         <div class="koku-card p-4 mb-4">
-                <h5 class="font-display mb-3">Notalar</h5>
+                <h2 class="section-block-title">Koku piramidi</h2>
 
+                <div class="note-pyramid">
                 @if (!string.IsNullOrEmpty(Model.Perfume.TopNotes))
                 {
-                    <div class="note-row">
-                        <div class="note-row-label">
-                            <i class="bi bi-arrow-up-circle"></i>
-                            <span>Üst Notalar</span>
-                        </div>
+                    <div class="note-pyramid-tier note-pyramid-tier--top">
+                        <span class="note-pyramid-label">Üst notalar</span>
                         <div class="note-chips">@Html.Raw(RenderNoteChips(Model.Perfume.TopNotes))</div>
                     </div>
+                    <div class="note-pyramid-connector" aria-hidden="true"></div>
                 }
                 @if (!string.IsNullOrEmpty(Model.Perfume.MiddleNotes))
                 {
-                    <div class="note-row">
-                        <div class="note-row-label">
-                            <i class="bi bi-record-circle"></i>
-                            <span>Orta Notalar (Kalp)</span>
-                        </div>
+                    <div class="note-pyramid-tier note-pyramid-tier--heart">
+                        <span class="note-pyramid-label">Kalp notaları</span>
                         <div class="note-chips">@Html.Raw(RenderNoteChips(Model.Perfume.MiddleNotes))</div>
                     </div>
+                    <div class="note-pyramid-connector" aria-hidden="true"></div>
                 }
                 @if (!string.IsNullOrEmpty(Model.Perfume.BaseNotes))
                 {
-                    <div class="note-row">
-                        <div class="note-row-label">
-                            <i class="bi bi-arrow-down-circle"></i>
-                            <span>Alt Notalar (Baz)</span>
-                        </div>
+                    <div class="note-pyramid-tier note-pyramid-tier--base">
+                        <span class="note-pyramid-label">Baz notalar</span>
                         <div class="note-chips">@Html.Raw(RenderNoteChips(Model.Perfume.BaseNotes))</div>
                     </div>
                 }
+                </div>
 
-                <hr />
-
-                <h6 class="text-muted small mb-2">
-                    <i class="bi bi-palette-fill me-1"></i> ANA AKORLAR
-                </h6>
+                <h3 class="page-eyebrow mb-2">Ana akorlar</h3>
                 <div class="d-flex flex-wrap gap-2">
                     @foreach (var accord in new[] { Model.Perfume.Accord1, Model.Perfume.Accord2,
                               Model.Perfume.Accord3, Model.Perfume.Accord4, Model.Perfume.Accord5 })
@@ -175,7 +183,7 @@
         </div>
 
         <div class="koku-card p-4">
-                <h5 class="font-display mb-3">Yorumlar (@Model.Reviews.Count)</h5>
+                <h2 class="section-block-title">Yorumlar <span class="font-data text-koku-muted" style="font-size:0.85em">(@Model.Reviews.Count)</span></h2>
 
                 @if (User.Identity?.IsAuthenticated == true && Model.UserReview == null)
                 {

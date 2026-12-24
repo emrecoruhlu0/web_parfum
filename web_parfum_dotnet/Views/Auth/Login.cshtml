@@ -22,8 +22,8 @@
             <form asp-action="Login" method="post">
                 @Html.AntiForgeryToken()
                 <div class="mb-3">
-                    <label asp-for="Email" class="form-label">E-posta</label>
-                    <input asp-for="Email" class="form-control" placeholder="ornek@mail.com" autocomplete="email" />
+                    <label asp-for="Email" class="form-label">E-posta veya kullanıcı adı</label>
+                    <input asp-for="Email" class="form-control" placeholder="ornek@mail.com veya kullaniciadi" autocomplete="username" />
                     <span asp-validation-for="Email" class="text-danger small"></span>
                 </div>
                 <div class="mb-4">

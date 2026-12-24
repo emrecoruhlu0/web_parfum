@@ -10,3 +10,7 @@
 **/*.user
 **/*.suo
 **/appsettings.Development.json
+**/.data-protection-keys/
+**/.dotnet-cli-run/
+Data/external/
+wwwroot/images/perfumes/

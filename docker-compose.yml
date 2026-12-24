@@ -34,8 +34,16 @@ services:
       ConnectionStrings__DefaultConnection: "Host=postgres;Port=5432;Database=${POSTGRES_DB:-web_parfum};Username=${POSTGRES_USER:-postgres};Password=${POSTGRES_PASSWORD}"
       # SEED_MOCK: boş=normal, "true"=ek mock veri ekle, "clean"=mock veriyi geri al
       SEED_MOCK: ${SEED_MOCK:-}
+      # SYNC_PERFUMES: "true"=açılışta CSV'deki yeni parfüm ve görselleri DB'ye ekle
+      SYNC_PERFUMES: ${SYNC_PERFUMES:-}
+    volumes:
+      # Oturum anahtarları: container yenilenince kullanıcıların oturumu düşmesin
+      - dpkeys:/app/.data-protection-keys
+      # Parfüm görselleri image'a girmez; sunucuya ayrıca kopyalanmalı
+      - ${PERFUME_IMAGES_DIR:-./web_parfum_dotnet/wwwroot/images/perfumes}:/app/wwwroot/images/perfumes:ro
     ports:
       - "${APP_PORT:-8080}:8080"
 
 volumes:
   pgdata:
+  dpkeys:

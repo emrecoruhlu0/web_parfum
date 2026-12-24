@@ -3,28 +3,32 @@
 @{
     ViewData["Title"] = "Ana Akış";
     ViewData["ActivePage"] = "Feed";
+    var todayLabel = DateTime.Today.ToString("d MMMM yyyy", System.Globalization.CultureInfo.GetCultureInfo("tr-TR"));
 }
 
-<div class="d-flex align-items-center justify-content-between mb-4 flex-wrap gap-2">
-    <h1 class="font-display fs-3 mb-0">Ana Akış</h1>
-    <div class="d-flex gap-2">
-        <button type="button" class="btn btn-koku btn-sm" data-bs-toggle="modal" data-bs-target="#sharePostModal">
-            <i class="bi bi-plus-lg me-1"></i> Paylaş
+<section class="feed-hero">
+    <p class="feed-hero-date">@todayLabel</p>
+    <h2 class="feed-hero-question font-display">Bugün ne sürdün?</h2>
+    <div class="feed-hero-action">
+        <div class="profile-avatar-sm flex-shrink-0">
+            @User.Identity?.Name?.Substring(0, 1).ToUpper()
+        </div>
+        <button type="button" class="feed-hero-prompt"
+                data-bs-toggle="modal" data-bs-target="#sharePostModal">
+            <i class="bi bi-droplet text-koku-accent"></i>
+            <span>Parfümünü kaydet veya yorum yaz…</span>
         </button>
-        <a asp-controller="Perfumes" asp-action="Index" class="btn btn-outline-secondary btn-sm">
-            <i class="bi bi-search me-1"></i> Keşfet
-        </a>
     </div>
-</div>
+</section>
 
 @if (Model.Recommendations.Any())
 {
     @Html.AntiForgeryToken()
-    <div class="koku-card feed-rec-strip p-4 mb-4">
-        <div class="d-flex align-items-center justify-content-between mb-3">
+    <section class="feed-section feed-rec-strip">
+        <div class="feed-rec-strip-header d-flex align-items-end justify-content-between gap-2 flex-wrap">
             <div>
-                <h5 class="fw-bold mb-1"><i class="bi bi-magic text-amber me-2"></i>Sana Özel Öneriler</h5>
-                <small class="text-muted">Koku profiline göre seçildi</small>
+                <p class="page-eyebrow mb-1">Koku profilin</p>
+                <h2 class="feed-rec-strip-title">Sana özel öneriler</h2>
             </div>
             <a asp-controller="Profile" asp-action="View"
                asp-route-username="@User.Identity?.Name" asp-route-section="taste"
@@ -64,121 +68,109 @@
                 </div>
             }
         </div>
-    </div>
+    </section>
 }
-
-<!-- Hızlı paylaşım kartı -->
-<div class="parfum-card p-3 mb-4 d-flex align-items-center gap-3">
-    <div class="profile-avatar-sm flex-shrink-0">
-        @User.Identity?.Name?.Substring(0, 1).ToUpper()
-    </div>
-    <button type="button" class="btn feed-quick-share w-100 text-start"
-            data-bs-toggle="modal" data-bs-target="#sharePostModal">
-        <i class="bi bi-droplet me-2 text-amber"></i>
-        Bugün hangi parfümü denedin? Paylaş…
-    </button>
-</div>
 
 @if (Model.Items.Any())
 {
-    <div class="d-flex flex-column gap-3">
+    <section class="feed-section">
+        <h2 class="feed-section-title">Takip ettiklerin</h2>
+        <div class="feed-list">
         @foreach (var item in Model.Items)
         {
-            <div class="parfum-card p-4">
-                <div class="d-flex align-items-start gap-3">
-                    <div class="profile-avatar-sm flex-shrink-0">
-                        @item.Actor.Username.Substring(0, 1).ToUpper()
+            var cardClass = item.Type switch {
+                "review" => "feed-card--review",
+                "community" => "feed-card--community",
+                _ => "feed-card--log"
+            };
+            var typeIcon = item.Type switch {
+                "review" => "bi-star-fill",
+                "community" => "bi-people-fill",
+                _ => "bi-droplet-fill"
+            };
+            var typeLabel = item.Type switch {
+                "review" => "Yorum",
+                "community" => "Topluluk",
+                _ => "Günlük log"
+            };
+            <article class="feed-card @cardClass">
+                <header class="feed-card-header">
+                    <div class="feed-card-meta">
+                        <span class="feed-card-badge">
+                            <i class="bi @typeIcon" aria-hidden="true"></i>
+                            @typeLabel
+                        </span>
+                        <a asp-controller="Profile" asp-action="View" asp-route-username="@item.Actor.Username"
+                           class="feed-card-actor">@item.Actor.Username</a>
+                        @if (item.Type == "community" && item.Community != null)
+                        {
+                            <span class="feed-card-context">@item.Community.Name</span>
+                        }
                     </div>
-                    <div class="flex-grow-1 min-w-0">
-                        <div class="d-flex align-items-center gap-2 mb-1 flex-wrap">
-                            <a asp-controller="Profile" asp-action="View" asp-route-username="@item.Actor.Username"
-                               class="fw-semibold text-decoration-none text-dark">
-                                @item.Actor.Username
-                            </a>
-                            @if (item.Type == "review")
+                    <time class="feed-item-time" datetime="@item.CreatedAt.ToString("o")">
+                        @item.CreatedAt.ToString("dd.MM HH:mm")
+                    </time>
+                </header>
+
+                <div class="feed-card-body">
+                    @if (item.Type == "community" && !string.IsNullOrEmpty(item.Body))
+                    {
+                        <p class="feed-card-text mb-0">@item.Body</p>
+                    }
+
+                    @if (item.Perfume != null)
+                    {
+                        <a asp-controller="Perfumes" asp-action="Details" asp-route-id="@item.Perfume.Id"
+                           class="feed-card-perfume">
+                            @await Html.PartialAsync("_PerfumeImage", new PerfumeImageViewModel {
+                                ImageUrl = item.Perfume.ImageUrl,
+                                Name = item.Perfume.Name,
+                                Brand = item.Perfume.Brand,
+                                Variant = "thumb-sm"
+                            })
+                            <span class="min-w-0">
+                                <span class="feed-card-perfume-name">@item.Perfume.Name</span>
+                                <span class="feed-card-perfume-brand">@item.Perfume.Brand</span>
+                            </span>
+                            <i class="bi bi-chevron-right feed-card-perfume-chevron" aria-hidden="true"></i>
+                        </a>
+                    }
+
+                    @if (item.Type == "review")
+                    {
+                        <div class="feed-card-rating" aria-label="@(item.Rating ?? 0) / 5">
+                            @for (int i = 1; i <= 5; i++)
                             {
-                                <span class="koku-badge koku-badge-type-review">
-                                    <i class="bi bi-star-fill me-1"></i>Yorum
-                                </span>
+                                <i class="bi @(i <= (item.Rating ?? 0) ? "bi-star-fill star" : "bi-star star-empty")"></i>
                             }
-                            else if (item.Type == "community")
-                            {
-                                <span class="koku-badge koku-badge-type-community">
-                                    <i class="bi bi-people-fill me-1"></i>Topluluk
-                                </span>
-                                @if (item.Community != null)
-                                {
-                                    <a asp-controller="Communities" asp-action="Details" asp-route-id="@item.Community.Id"
-                                       class="small text-decoration-none text-muted">
-                                        @item.Community.Name
-                                    </a>
-                                }
-                            }
-                            else
-                            {
-                                <span class="koku-badge koku-badge-type-log">
-                                    <i class="bi bi-droplet-fill me-1"></i>Günlük Log
-                                </span>
-                            }
-                            <small class="feed-item-time ms-auto">@item.CreatedAt.ToString("dd.MM HH:mm")</small>
                         </div>
-
-                        @if (item.Type == "community" && !string.IsNullOrEmpty(item.Body))
+                        @if (!string.IsNullOrEmpty(item.Body))
                         {
-                            <p class="mb-2 mt-1">@item.Body</p>
+                            <blockquote class="feed-card-quote">@item.Body</blockquote>
                         }
-
-                        @if (item.Perfume != null)
-                        {
-                            var timelinePh = $"https://placehold.co/56x56/f8e8d0/d97706?text={Uri.EscapeDataString(item.Perfume.Brand?.Length > 0 ? item.Perfume.Brand.Substring(0, Math.Min(2, item.Perfume.Brand.Length)) : "?")}";
-                            <a asp-controller="Perfumes" asp-action="Details" asp-route-id="@item.Perfume.Id"
-                               class="text-decoration-none d-flex align-items-center gap-2 mt-1">
-                                <img src="@(string.IsNullOrEmpty(item.Perfume.ImageUrl) ? timelinePh : item.Perfume.ImageUrl)"
-                                     alt="@item.Perfume.Name"
-                                     style="width:40px;height:40px;border-radius:8px;object-fit:cover;border:1px solid #f0ece6;flex-shrink:0;"
-                                     onerror="this.src='@timelinePh'" />
-                                <div>
-                                    <span class="fw-medium text-dark">@item.Perfume.Name</span>
-                                    <span class="text-muted small ms-1">— @item.Perfume.Brand</span>
-                                </div>
-                            </a>
-                        }
-
-                        @if (item.Type == "review")
-                        {
-                            <div class="mt-1">
-                                @for (int i = 1; i <= 5; i++)
-                                {
-                                    <i class="bi @(i <= (item.Rating ?? 0) ? "bi-star-fill star" : "bi-star star-empty") small"></i>
-                                }
-                            </div>
-                            @if (!string.IsNullOrEmpty(item.Body))
+                    }
+                    else if (item.Type == "log")
+                    {
+                        <div class="feed-card-log-meta font-data">
+                            @if (item.Sprays > 0)
                             {
-                                <p class="text-muted small mt-1 mb-0 fst-italic">"@item.Body"</p>
+                                <span><i class="bi bi-droplet me-1"></i>@item.Sprays sıkım</span>
                             }
-                        }
-                        else if (item.Type == "log")
+                            @if (item.LogDate.HasValue)
+                            {
+                                <span><i class="bi bi-calendar3 me-1"></i>@item.LogDate?.ToString("dd.MM.yyyy")</span>
+                            }
+                        </div>
+                        @if (!string.IsNullOrEmpty(item.Note))
                         {
-                            <div class="text-muted small mt-1">
-                                @if (item.Sprays > 0)
-                                {
-                                    <span class="me-2"><i class="bi bi-droplet me-1"></i>@item.Sprays sıkım</span>
-                                }
-                                @if (item.LogDate.HasValue)
-                                {
-                                    <span><i class="bi bi-calendar3 me-1"></i>@item.LogDate?.ToString("dd.MM.yyyy")</span>
-                                }
-                                @if (!string.IsNullOrEmpty(item.Note))
-                                {
-                                    <p class="fst-italic mt-1 mb-0">"@item.Note"</p>
-                                }
-                            </div>
+                            <blockquote class="feed-card-quote">@item.Note</blockquote>
                         }
-                    </div>
+                    }
                 </div>
-            </div>
+            </article>
         }
-    </div>
+        </div>
+    </section>
 }
 else
 {

@@ -26,3 +26,10 @@ public class PageHeaderViewModel
     public required string Title { get; set; }
     public string? Subtitle { get; set; }
 }
+
+public class PageToolbarViewModel
+{
+    public string? Eyebrow { get; set; }
+    public required string Title { get; set; }
+    public string? Subtitle { get; set; }
+}

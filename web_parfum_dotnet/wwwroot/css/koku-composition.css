@@ -1,0 +1,705 @@
+/* Structural design — layout rhythm, editorial blocks, information architecture */
+
+/* Paper atmosphere */
+body.bg-light-parfum {
+    background-color: var(--koku-paper);
+    background-image:
+        radial-gradient(ellipse 120% 80% at 50% -20%, rgba(255, 255, 255, 0.55), transparent 50%),
+        url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+    background-attachment: fixed;
+}
+
+.app-content {
+    position: relative;
+    max-width: 720px;
+    margin: 0 auto;
+    width: 100%;
+}
+
+.app-content--wide {
+    max-width: 1080px;
+}
+
+/* Page toolbar */
+.page-toolbar-row {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-bottom: 1.75rem;
+}
+
+.page-eyebrow {
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--koku-ink-muted);
+    margin: 0 0 0.35rem;
+}
+
+.page-title {
+    font-size: clamp(1.5rem, 4vw, 1.875rem);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1.15;
+    color: var(--koku-ink);
+    margin: 0;
+}
+
+.page-subtitle {
+    font-size: 0.9375rem;
+    color: var(--koku-ink-muted);
+    margin: 0.35rem 0 0;
+    max-width: 42ch;
+}
+
+.page-toolbar-actions {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+
+/* Sidebar information architecture */
+.sidebar-group-label {
+    font-size: 0.625rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--koku-ink-faint);
+    padding: 1rem 0.75rem 0.35rem;
+    margin: 0;
+}
+
+/* Editorial sections */
+.feed-section {
+    margin-bottom: 2rem;
+}
+
+.feed-section-title {
+    font-family: 'Fraunces', serif;
+    font-size: 1.125rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    margin: 0 0 1rem;
+    color: var(--koku-ink);
+}
+
+/* Feed hero — daily ritual */
+.feed-hero {
+    position: relative;
+    padding: 1.75rem 1.5rem;
+    margin-bottom: 1.75rem;
+    border-radius: var(--koku-radius-lg);
+    background: var(--koku-surface);
+    border: 1px solid var(--koku-mist);
+    box-shadow: var(--koku-shadow-sm);
+    overflow: hidden;
+}
+
+.feed-hero::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(
+        90deg,
+        var(--koku-sillage),
+        color-mix(in srgb, var(--koku-sillage) 30%, var(--koku-gold))
+    );
+}
+
+.feed-hero-date {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--koku-ink-muted);
+    margin-bottom: 0.5rem;
+}
+
+.feed-hero-question {
+    font-size: clamp(1.35rem, 3.5vw, 1.75rem);
+    font-weight: 600;
+    letter-spacing: -0.025em;
+    line-height: 1.2;
+    margin: 0 0 1.25rem;
+    color: var(--koku-ink);
+    max-width: 20ch;
+}
+
+.feed-hero-action {
+    display: flex;
+    align-items: center;
+    gap: 0.875rem;
+}
+
+.feed-hero-prompt {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.85rem 1.1rem;
+    background: var(--koku-paper-raised);
+    border: 1px dashed var(--koku-mist-strong);
+    border-radius: var(--koku-radius-pill);
+    color: var(--koku-ink-muted);
+    font-size: 0.9375rem;
+    text-align: left;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s, color 0.15s;
+}
+
+.feed-hero-prompt:hover {
+    border-style: solid;
+    border-color: var(--koku-sillage);
+    background: var(--koku-surface);
+    color: var(--koku-ink-soft);
+}
+
+/* Feed activity cards */
+.feed-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.feed-card {
+    background: var(--koku-surface);
+    border: 1px solid var(--koku-mist);
+    border-radius: var(--koku-radius-lg);
+    box-shadow: var(--koku-shadow-sm);
+    overflow: hidden;
+    transition: box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.feed-card:hover {
+    box-shadow: var(--koku-shadow-md);
+    border-color: var(--koku-mist-strong);
+}
+
+.feed-card--review {
+    border-left: 4px solid var(--koku-gold);
+}
+
+.feed-card--log {
+    border-left: 4px solid var(--koku-sillage);
+}
+
+.feed-card--community {
+    border-left: 4px solid var(--koku-info);
+}
+
+.feed-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    padding: 0.85rem 1.15rem;
+    background: var(--koku-paper-raised);
+    border-bottom: 1px solid var(--koku-mist);
+}
+
+.feed-card-meta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem 0.75rem;
+    min-width: 0;
+}
+
+.feed-card-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.25rem 0.65rem;
+    border-radius: var(--koku-radius-pill);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.feed-card--review .feed-card-badge {
+    background: var(--koku-gold-soft);
+    color: var(--koku-resin);
+}
+
+.feed-card--log .feed-card-badge {
+    background: color-mix(in srgb, var(--koku-sillage) 18%, var(--koku-surface));
+    color: var(--koku-resin);
+}
+
+.feed-card--community .feed-card-badge {
+    background: color-mix(in srgb, var(--koku-info) 14%, var(--koku-surface));
+    color: var(--koku-info);
+}
+
+.feed-card-actor {
+    font-weight: 600;
+    color: var(--koku-ink);
+    text-decoration: none;
+}
+
+.feed-card-actor:hover {
+    color: var(--koku-resin);
+}
+
+.feed-card-context {
+    font-size: 0.8125rem;
+    color: var(--koku-ink-muted);
+}
+
+.feed-card-context::before {
+    content: '·';
+    margin-right: 0.35rem;
+    color: var(--koku-ink-faint);
+}
+
+.feed-card-body {
+    padding: 1rem 1.15rem 1.15rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    min-width: 0;
+}
+
+.feed-card-text {
+    font-size: 0.9375rem;
+    line-height: 1.55;
+    color: var(--koku-ink-soft);
+}
+
+.feed-card-perfume {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.65rem 0.85rem;
+    background: var(--koku-paper-raised);
+    border: 1px solid var(--koku-mist);
+    border-radius: var(--koku-radius-md);
+    text-decoration: none;
+    transition: border-color 0.15s, background 0.15s;
+}
+
+.feed-card-perfume:hover {
+    border-color: var(--koku-mist-strong);
+    background: var(--koku-surface);
+}
+
+.feed-card-perfume-name {
+    display: block;
+    font-weight: 600;
+    color: var(--koku-ink);
+    line-height: 1.3;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.feed-card-perfume-brand {
+    display: block;
+    font-size: 0.8125rem;
+    color: var(--koku-ink-muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.feed-card-perfume-chevron {
+    margin-left: auto;
+    flex-shrink: 0;
+    color: var(--koku-ink-faint);
+    font-size: 0.85rem;
+}
+
+.feed-card-rating {
+    display: flex;
+    gap: 0.15rem;
+    font-size: 0.95rem;
+}
+
+.feed-card-quote {
+    margin: 0;
+    padding: 0.75rem 0.9rem;
+    background: var(--koku-paper-raised);
+    border-left: 3px solid var(--koku-mist-strong);
+    border-radius: 0 var(--koku-radius-sm) var(--koku-radius-sm) 0;
+    font-size: 0.9375rem;
+    font-style: italic;
+    line-height: 1.55;
+    color: var(--koku-ink-soft);
+}
+
+.feed-card--review .feed-card-quote {
+    border-left-color: var(--koku-gold);
+}
+
+.feed-card--log .feed-card-quote {
+    border-left-color: var(--koku-sillage);
+}
+
+.feed-card-log-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+    font-size: 0.8125rem;
+    color: var(--koku-ink-muted);
+}
+
+/* Recommendation strip — editorial card stack */
+.feed-rec-strip {
+    border: none;
+    background: transparent;
+    box-shadow: none;
+    padding: 0;
+}
+
+.feed-rec-strip-header {
+    margin-bottom: 1rem;
+}
+
+.feed-rec-strip-title {
+    font-family: 'Fraunces', serif;
+    font-size: 1.0625rem;
+    font-weight: 600;
+    margin: 0 0 0.2rem;
+}
+
+.feed-rec-card .koku-card {
+    border-radius: var(--koku-radius-md);
+    width: 188px;
+}
+
+.feed-rec-card .koku-card img {
+    border-radius: var(--koku-radius-sm);
+}
+
+/* Note pyramid — structural olfactory diagram */
+.note-pyramid {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 1.25rem 0 0.5rem;
+    margin-bottom: 1.5rem;
+}
+
+.note-pyramid-tier {
+    width: 100%;
+    text-align: center;
+}
+
+.note-pyramid-tier--top {
+    max-width: 52%;
+}
+
+.note-pyramid-tier--heart {
+    max-width: 72%;
+}
+
+.note-pyramid-tier--base {
+    max-width: 100%;
+}
+
+.note-pyramid-label {
+    display: block;
+    font-size: 0.625rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--koku-ink-muted);
+    margin-bottom: 0.45rem;
+}
+
+.note-pyramid-tier .note-chips {
+    justify-content: center;
+}
+
+.note-pyramid-connector {
+    width: 1px;
+    height: 10px;
+    background: var(--koku-mist-strong);
+    margin: 0 auto;
+}
+
+/* Detail page composition */
+.perfume-detail-layout {
+    display: grid;
+    grid-template-columns: minmax(260px, 340px) 1fr;
+    gap: 2rem;
+    align-items: start;
+}
+
+.perfume-detail-panel {
+    border-radius: var(--koku-radius-lg);
+    overflow: hidden;
+}
+
+.perfume-detail-img {
+    height: 360px;
+}
+
+.detail-brand-line {
+    font-size: 0.9375rem;
+    color: var(--koku-ink-muted);
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    font-size: 0.75rem;
+    font-weight: 500;
+    margin-bottom: 0.25rem;
+}
+
+.detail-name {
+    font-size: 1.625rem;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1.15;
+    margin: 0 0 1rem;
+}
+
+.section-block-title {
+    font-family: 'Fraunces', serif;
+    font-size: 1.0625rem;
+    font-weight: 600;
+    margin: 0 0 1rem;
+    padding-bottom: 0.65rem;
+    border-bottom: 1px solid var(--koku-mist);
+}
+
+/* Calendar as ritual centerpiece */
+.calendar-hero {
+    padding: 1.5rem;
+}
+
+.calendar-hero-intro {
+    text-align: center;
+    margin-bottom: 1.25rem;
+}
+
+.calendar-hero-intro .page-eyebrow {
+    margin-bottom: 0.25rem;
+}
+
+.calendar-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    justify-content: center;
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 1px dashed var(--koku-mist);
+    font-size: 0.75rem;
+    color: var(--koku-ink-muted);
+}
+
+.calendar-legend-item {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+}
+
+.calendar-legend-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--koku-sillage);
+}
+
+.calendar-legend-dot--today {
+    box-shadow: 0 0 0 2px var(--koku-resin);
+    background: var(--koku-gold-soft);
+}
+
+/* Profile — full-width hero, breathable content */
+.profile-page {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    width: 100%;
+}
+
+.profile-hero {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    padding: 1.75rem 2rem;
+}
+
+.profile-hero-identity {
+    display: flex;
+    align-items: flex-start;
+    gap: 1.25rem;
+    width: 100%;
+    min-width: 0;
+}
+
+.profile-hero-name {
+    font-size: clamp(1.35rem, 2.5vw, 1.75rem);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin: 0 0 0.35rem;
+    color: var(--koku-ink);
+}
+
+.profile-hero-bio {
+    font-size: 0.9375rem;
+    color: var(--koku-ink-muted);
+    margin: 0 0 0.85rem;
+    line-height: 1.5;
+    max-width: 52ch;
+}
+
+.profile-hero-bio--empty {
+    font-style: italic;
+}
+
+.profile-hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.profile-hero-metrics {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0.5rem;
+    width: 100%;
+}
+
+.profile-metric {
+    text-align: center;
+    min-width: 0;
+    padding: 0.65rem 0.5rem;
+    background: var(--koku-paper-raised);
+    border: 1px solid var(--koku-mist);
+    border-radius: var(--koku-radius-md);
+}
+
+.profile-metric-value {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--koku-ink);
+    line-height: 1.2;
+}
+
+.profile-metric-label {
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--koku-ink-muted);
+    margin-top: 0.15rem;
+}
+
+.profile-flavor {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem 2rem;
+    padding: 1rem 1.5rem;
+}
+
+.profile-flavor-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.75rem;
+    min-width: 0;
+    flex: 1 1 280px;
+}
+
+.profile-flavor-label {
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--koku-ink-faint);
+    flex-shrink: 0;
+}
+
+.profile-flavor-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+}
+
+.profile-tabs-card {
+    padding: 0.5rem;
+}
+
+.profile-tabs {
+    flex-wrap: wrap;
+}
+
+.profile-tabs .nav-link {
+    padding: 0.5rem 1rem;
+}
+
+.profile-subtabs {
+    display: flex;
+    justify-content: flex-start;
+}
+
+.profile-section {
+    min-width: 0;
+}
+
+@media (max-width: 991.98px) {
+    .app-content,
+    .app-content--wide {
+        max-width: 100%;
+    }
+
+    .perfume-detail-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .feed-hero-question {
+        max-width: none;
+    }
+
+    .note-pyramid-tier--top { max-width: 70%; }
+    .note-pyramid-tier--heart { max-width: 85%; }
+}
+
+@media (max-width: 767.98px) {
+    .profile-hero {
+        padding: 1.25rem 1rem;
+    }
+
+    .profile-metric {
+        padding: 0.5rem 0.25rem;
+    }
+
+    .profile-metric-value {
+        font-size: 1.05rem;
+    }
+
+    .profile-metric-label {
+        font-size: 0.625rem;
+        letter-spacing: 0.02em;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .feed-card-header {
+        padding: 0.75rem 0.9rem;
+    }
+
+    .feed-card-body {
+        padding: 0.85rem 0.9rem 1rem;
+    }
+
+    .feed-card-meta {
+        width: 100%;
+    }
+
+    .feed-card-header .feed-item-time {
+        margin-left: auto;
+    }
+}

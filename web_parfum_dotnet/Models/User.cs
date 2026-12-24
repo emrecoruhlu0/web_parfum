@@ -17,6 +17,10 @@ public class User
 
     public string? Bio { get; set; }
     public string? Avatar { get; set; }
+
+    // Katalog (parfüm kaydı) ekleme/düzenleme yetkisi. Yalnızca veritabanından verilir.
+    public bool IsEditor { get; set; }
+
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
     public ICollection<Collection> Collections { get; set; } = [];

@@ -6,26 +6,32 @@
     var today = DateOnly.FromDateTime(DateTime.Today);
 }
 
-<div class="d-flex align-items-center justify-content-between mb-4">
-    <h1 class="font-display fs-3 mb-0">Günlük Log</h1>
-    <button class="btn btn-koku btn-sm" data-bs-toggle="modal" data-bs-target="#addLogModal">
-        <i class="bi bi-plus-lg me-1"></i> Log Ekle
-    </button>
+<div class="page-toolbar-row">
+    @await Html.PartialAsync("_PageToolbar", new PageToolbarViewModel {
+        Eyebrow = "Koku defteri",
+        Title = "Günlük log",
+        Subtitle = "Her gün sürdüğün kokuyu takvimde gör."
+    })
+    <div class="page-toolbar-actions">
+        <button class="btn btn-koku btn-sm" data-bs-toggle="modal" data-bs-target="#addLogModal">
+            <i class="bi bi-plus-lg me-1"></i> Log ekle
+        </button>
+    </div>
 </div>
 
-<!-- Takvim Başlığı -->
-<div class="koku-card calendar-hero p-4 mb-4">
-    <div class="d-flex align-items-center justify-content-between mb-4">
+<div class="koku-card calendar-hero mb-4">
+    <div class="calendar-hero-intro">
+        <p class="page-eyebrow">@Model.MonthName</p>
+        <p class="calendar-log-count mb-0">@Model.TotalLogsThisMonth kayıt bu ay</p>
+    </div>
+    <div class="d-flex align-items-center justify-content-between mb-3">
         <a asp-action="Index" asp-route-year="@Model.PrevMonth.Year" asp-route-month="@Model.PrevMonth.Month"
            class="btn btn-koku-ghost btn-sm">
             <i class="bi bi-chevron-left"></i>
         </a>
-        <div class="text-center">
-            <h5 class="calendar-month-title mb-0">@Model.MonthName</h5>
-            <small class="calendar-log-count text-koku-muted">@Model.TotalLogsThisMonth log girişi</small>
-        </div>
+        <span class="calendar-month-title flex-grow-1 text-center mb-0">@Model.MonthName</span>
         <a asp-action="Index" asp-route-year="@Model.NextMonth.Year" asp-route-month="@Model.NextMonth.Month"
-           class="btn btn-outline-secondary btn-sm">
+           class="btn btn-koku-ghost btn-sm">
             <i class="bi bi-chevron-right"></i>
         </a>
     </div>
@@ -97,6 +103,14 @@
                 }
             }
         }
+    </div>
+    <div class="calendar-legend">
+        <span class="calendar-legend-item">
+            <span class="calendar-legend-dot"></span> Loglu gün (akor rengi)
+        </span>
+        <span class="calendar-legend-item">
+            <span class="calendar-legend-dot calendar-legend-dot--today"></span> Bugün
+        </span>
     </div>
 </div>
 

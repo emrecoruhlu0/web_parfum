@@ -20,6 +20,13 @@ services:
       ConnectionStrings__DefaultConnection: "Host=${DB_HOST:-postgres};Port=${DB_PORT:-5432};Database=${POSTGRES_DB:-web_parfum};Username=${POSTGRES_USER:-postgres};Password=${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set in .env}"
       # SEED_MOCK: boş=normal, "true"=ek mock veri ekle, "clean"=mock veriyi geri al
       SEED_MOCK: ${SEED_MOCK:-}
+      # SYNC_PERFUMES: "true"=açılışta CSV'deki yeni parfüm ve görselleri DB'ye ekle
+      SYNC_PERFUMES: ${SYNC_PERFUMES:-}
+    volumes:
+      # Oturum anahtarları: container yenilenince kullanıcıların oturumu düşmesin
+      - dpkeys:/app/.data-protection-keys
+      # Parfüm görselleri image'a girmez; bu volume'a ayrıca kopyalanır
+      - ${PERFUME_IMAGES_DIR:-perfume_images}:/app/wwwroot/images/perfumes:ro
     # Sadece localhost'a bind — Cloudflare/Nginx reverse proxy üzerinden erişim
     # Direkt public IP üzerinden bypass edilemez
     ports:
@@ -30,3 +37,7 @@ services:
 networks:
   shared-db:
     external: true
+
+volumes:
+  dpkeys:
+  perfume_images:

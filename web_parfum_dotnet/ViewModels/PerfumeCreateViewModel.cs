@@ -43,6 +43,6 @@ public class PerfumeCreateViewModel
     [MaxLength(50), Display(Name = "Akor 5")]
     public string? Accord5 { get; set; }
 
-    [Url, Display(Name = "Resim URL")]
+    [MaxLength(500), Display(Name = "Resim URL")]
     public string? ImageUrl { get; set; }
 }

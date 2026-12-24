@@ -15,34 +15,48 @@ public static class DbInitializer
         // EF Migrations: bekleyen tüm migration'ları uygula. Şema değişiklikleri
         // (yeni tablo/kolon) bu sayede her deploy'da otomatik gelir. EnsureCreated
         // kullanmıyoruz — o migration'ları atlar ve mevcut DB'ye yeni tablo eklemez.
+        // Veri düzelten migration'lar tüm katalogu günceller; varsayılan 30 sn yetmeyebilir.
+        db.Database.SetCommandTimeout(TimeSpan.FromMinutes(10));
         db.Database.Migrate();
 
-        var needsImageUpdate = db.Perfumes.Any() && !db.Perfumes.Any(p => p.ImageUrl != null);
+        var hasPerfumes = db.Perfumes.Any();
+        var syncRequested = string.Equals(
+            Environment.GetEnvironmentVariable("SYNC_PERFUMES"),
+            "true",
+            StringComparison.OrdinalIgnoreCase);
+
+        if (hasPerfumes && syncRequested)
+        {
+            SynchronizePerfumes(db);
+            SeedMockData(db);
+            return;
+        }
+
+        var needsImageUpdate = hasPerfumes && !db.Perfumes.Any(p => p.ImageUrl != null);
         if (needsImageUpdate)
         {
             BackfillImageUrls(db);
             return;
         }
 
-        if (db.Perfumes.Any())
+        if (hasPerfumes)
         {
             SeedMockData(db);
             return;
         }
 
-        Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
-
         var csvPath = ResolveCsvPath();
         if (csvPath == null)
         {
-            Console.WriteLine("[Seed] fra_cleaned.csv bulunamadı, parfüm seed atlanıyor.");
+            Console.WriteLine("[Seed] Parfüm CSV dosyası bulunamadı, seed atlanıyor.");
             return;
         }
 
         Console.WriteLine($"[Seed] CSV okunuyor: {csvPath}");
+        var isUnifiedCsv = Path.GetFileName(csvPath)
+            .Equals("fra_unified_cleaned.csv", StringComparison.OrdinalIgnoreCase);
 
-        var encoding = Encoding.GetEncoding("ISO-8859-1");
-        using var reader = new StreamReader(csvPath, encoding);
+        using var reader = OpenCsv(csvPath);
 
         var headerLine = reader.ReadLine();
         if (headerLine == null) return;
@@ -61,8 +75,10 @@ public static class DbInitializer
             var cols = line.Split(';');
             if (cols.Length < headers.Length) { skipped++; continue; }
 
-            var name = Prettify(Clean(Get(cols, idx, "Perfume")));
-            var brand = Prettify(Clean(Get(cols, idx, "Brand")));
+            var rawName = Clean(Get(cols, idx, "Perfume"));
+            var rawBrand = Clean(Get(cols, idx, "Brand"));
+            var name = isUnifiedCsv ? PrettifySlug(rawName) : Prettify(rawName);
+            var brand = isUnifiedCsv ? PrettifySlug(rawBrand) : Prettify(rawBrand);
             if (name == null || brand == null) { skipped++; continue; }
 
             batch.Add(new Perfume
@@ -70,18 +86,18 @@ public static class DbInitializer
                 Name = name,
                 Brand = brand,
                 Country = Clean(Get(cols, idx, "Country")),
-                Gender = Clean(Get(cols, idx, "Gender")),
+                Gender = NormalizeGender(Clean(Get(cols, idx, "Gender"))),
                 Year = ParseYear(Get(cols, idx, "Year")),
                 RatingValue = ParseRating(Get(cols, idx, "Rating Value")),
                 RatingCount = ParseInt(Get(cols, idx, "Rating Count")),
                 TopNotes = Clean(Get(cols, idx, "Top")),
                 MiddleNotes = Clean(Get(cols, idx, "Middle")),
                 BaseNotes = Clean(Get(cols, idx, "Base")),
-                Accord1 = Clean(Get(cols, idx, "mainaccord1")),
-                Accord2 = Clean(Get(cols, idx, "mainaccord2")),
-                Accord3 = Clean(Get(cols, idx, "mainaccord3")),
-                Accord4 = Clean(Get(cols, idx, "mainaccord4")),
-                Accord5 = Clean(Get(cols, idx, "mainaccord5")),
+                Accord1 = Clean(Get(cols, idx, "mainaccord1"))?.ToLowerInvariant(),
+                Accord2 = Clean(Get(cols, idx, "mainaccord2"))?.ToLowerInvariant(),
+                Accord3 = Clean(Get(cols, idx, "mainaccord3"))?.ToLowerInvariant(),
+                Accord4 = Clean(Get(cols, idx, "mainaccord4"))?.ToLowerInvariant(),
+                Accord5 = Clean(Get(cols, idx, "mainaccord5"))?.ToLowerInvariant(),
                 ImageUrl = ExtractImageUrl(Get(cols, idx, "url")),
                 CreatedAt = DateTime.UtcNow,
             });
@@ -107,6 +123,174 @@ public static class DbInitializer
         Console.WriteLine($"[Seed] Tamamlandı: {total} parfüm eklendi, {skipped} satır atlandı.");
 
         SeedMockData(db);
+    }
+
+    private static void SynchronizePerfumes(AppDbContext db)
+    {
+        var csvPath = ResolveCsvPath();
+        if (csvPath == null)
+        {
+            Console.WriteLine("[Sync] Parfüm CSV dosyası bulunamadı.");
+            return;
+        }
+
+        Console.WriteLine($"[Sync] CSV ile veritabanı eşitleniyor: {csvPath}");
+        var existing = db.Perfumes.OrderBy(p => p.Id).ToList();
+        var byKey = new Dictionary<string, Perfume>(StringComparer.OrdinalIgnoreCase);
+        var byBaseKey = new Dictionary<string, Perfume>(StringComparer.OrdinalIgnoreCase);
+        var yearlessByBaseKey = new Dictionary<string, Perfume>(StringComparer.OrdinalIgnoreCase);
+        foreach (var perfume in existing)
+        {
+            var existingKey = perfume.SourceKey ?? SyncKey(perfume.Name, perfume.Brand, perfume.Year);
+            var separator = existingKey.LastIndexOf('|');
+            var existingBaseKey = existingKey[..separator];
+            byKey.TryAdd(existingKey, perfume);
+            byBaseKey.TryAdd(existingBaseKey, perfume);
+            if (separator == existingKey.Length - 1)
+                yearlessByBaseKey.TryAdd(existingBaseKey, perfume);
+        }
+        var fallbackMatched = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var matched = new HashSet<Perfume>();
+
+        using var reader = OpenCsv(csvPath);
+        var headerLine = reader.ReadLine();
+        if (headerLine == null) return;
+
+        var headers = headerLine.Split(';');
+        var idx = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+        for (var i = 0; i < headers.Length; i++)
+            idx[headers[i].Trim()] = i;
+
+        var additions = new List<Perfume>(BatchSize);
+        db.ChangeTracker.AutoDetectChangesEnabled = false;
+        var added = 0;
+        var updatedImages = 0;
+        var skipped = 0;
+        string? line;
+
+        var rows = new List<(string[] Cols, string Name, string Brand, int? Year, string Key)>();
+        while ((line = reader.ReadLine()) != null)
+        {
+            var cols = line.Split(';');
+            if (cols.Length < headers.Length) { skipped++; continue; }
+
+            var name = PrettifySlug(Clean(Get(cols, idx, "Perfume")));
+            var brand = PrettifySlug(Clean(Get(cols, idx, "Brand")));
+            var year = ParseYear(Get(cols, idx, "Year"));
+            if (name == null || brand == null) { skipped++; continue; }
+            rows.Add((cols, name, brand, year, SyncKey(name, brand, year)));
+        }
+
+        // CSV'de tam karşılığı olan kayıtlar: görselleri yalnızca o satırdan gelir.
+        var exactMatches = rows
+            .Select(r => byKey.GetValueOrDefault(r.Key))
+            .OfType<Perfume>()
+            .ToHashSet();
+
+        foreach (var (cols, name, brand, year, key) in rows)
+        {
+            var imageUrl = ExtractImageUrl(Get(cols, idx, "url"));
+            var baseKey = key[..key.LastIndexOf('|')];
+            // Yalnızca ad+marka ile eşleşme, iki taraftan birinin yılı boşsa geçerli;
+            // yılları farklı olanlar ayrı sürümdür.
+            var fallback = year == null ? byBaseKey : yearlessByBaseKey;
+            var isExact = byKey.TryGetValue(key, out var current);
+            if (!isExact && !fallbackMatched.Contains(baseKey))
+                fallback.TryGetValue(baseKey, out current);
+            if (current != null)
+            {
+                fallbackMatched.Add(baseKey);
+                if (!isExact && exactMatches.Contains(current)) continue;
+                // Aynı kayda düşen ikinci CSV satırı ve elle düzenlenmiş kayıt
+                // (SourceKey dolu) görseli değiştirmesin.
+                var keepImage = !matched.Add(current)
+                    || (current.SourceKey != null && current.ImageUrl != null);
+                if (!keepImage && !string.IsNullOrWhiteSpace(imageUrl) && current.ImageUrl != imageUrl
+                    && db.Entry(current).State != EntityState.Detached)
+                {
+                    current.ImageUrl = imageUrl;
+                    updatedImages++;
+                }
+                continue;
+            }
+
+            var perfume = new Perfume
+            {
+                Name = name,
+                Brand = brand,
+                Country = Clean(Get(cols, idx, "Country")),
+                Gender = NormalizeGender(Clean(Get(cols, idx, "Gender"))),
+                Year = year,
+                RatingValue = ParseRating(Get(cols, idx, "Rating Value")),
+                RatingCount = ParseInt(Get(cols, idx, "Rating Count")),
+                TopNotes = Clean(Get(cols, idx, "Top")),
+                MiddleNotes = Clean(Get(cols, idx, "Middle")),
+                BaseNotes = Clean(Get(cols, idx, "Base")),
+                Accord1 = Clean(Get(cols, idx, "mainaccord1"))?.ToLowerInvariant(),
+                Accord2 = Clean(Get(cols, idx, "mainaccord2"))?.ToLowerInvariant(),
+                Accord3 = Clean(Get(cols, idx, "mainaccord3"))?.ToLowerInvariant(),
+                Accord4 = Clean(Get(cols, idx, "mainaccord4"))?.ToLowerInvariant(),
+                Accord5 = Clean(Get(cols, idx, "mainaccord5"))?.ToLowerInvariant(),
+                ImageUrl = imageUrl,
+                CreatedAt = DateTime.UtcNow,
+            };
+            additions.Add(perfume);
+            byKey[key] = perfume;
+
+            if (additions.Count < BatchSize) continue;
+            db.Perfumes.AddRange(additions);
+            db.SaveChanges();
+            foreach (var saved in additions)
+                db.Entry(saved).State = EntityState.Detached;
+            added += additions.Count;
+            additions.Clear();
+            Console.WriteLine($"[Sync] {added} yeni parfüm eklendi...");
+        }
+
+        if (additions.Count > 0)
+        {
+            db.Perfumes.AddRange(additions);
+            db.SaveChanges();
+            added += additions.Count;
+        }
+
+        // Otomatik değişiklik takibi kapalı: görsel güncellemelerini açıkça algılat.
+        db.ChangeTracker.DetectChanges();
+        db.SaveChanges();
+        db.ChangeTracker.Clear();
+
+        Console.WriteLine($"[Sync] Tamamlandı: {added} eklendi, {updatedImages} görsel güncellendi, {skipped} satır atlandı. Toplam: {db.Perfumes.Count()}.");
+        db.ChangeTracker.AutoDetectChangesEnabled = true;
+    }
+
+    // Çıkış yılı adın sonunda da yazılabiliyor: "Le Male Pride 2023" (2023) ile
+    // "Le Male Pride" (2023) aynı parfümdür, anahtarda yıl addan atılır.
+    internal static string SyncKey(string name, string brand, int? year)
+    {
+        var yearText = year?.ToString(CultureInfo.InvariantCulture) ?? "";
+        var baseKey = SyncBaseKey(name, brand);
+        if (yearText != "" && baseKey.EndsWith($" {yearText}", StringComparison.Ordinal))
+            baseKey = baseKey[..^(yearText.Length + 1)];
+        return $"{baseKey}|{yearText}";
+    }
+
+    private static string SyncBaseKey(string name, string brand) =>
+        $"{NormalizeKey(brand)}|{NormalizeKey(name)}";
+
+    private static string NormalizeKey(string value)
+    {
+        var decomposed = value.Trim().ToLowerInvariant().Normalize(NormalizationForm.FormD);
+        var plain = new StringBuilder(decomposed.Length);
+        foreach (var character in decomposed)
+        {
+            if (CharUnicodeInfo.GetUnicodeCategory(character) != UnicodeCategory.NonSpacingMark)
+                plain.Append(character);
+        }
+
+        return Regex.Replace(
+            plain.ToString().Replace("ı", "i").Replace("ß", "ss").Replace("œ", "oe").Replace("æ", "ae"),
+            @"[^a-z0-9]+",
+            " ").Trim();
     }
 
     private static void SeedMockData(AppDbContext db)
@@ -353,9 +537,7 @@ public static class DbInitializer
 
         Console.WriteLine("[Seed] ImageUrl backfill başlıyor...");
 
-        Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
-        var encoding = Encoding.GetEncoding("ISO-8859-1");
-        using var reader = new StreamReader(csvPath, encoding);
+        using var reader = OpenCsv(csvPath);
 
         var headerLine = reader.ReadLine();
         if (headerLine == null) return;
@@ -399,6 +581,8 @@ public static class DbInitializer
     private static string? ExtractImageUrl(string? fraganticaUrl)
     {
         if (string.IsNullOrWhiteSpace(fraganticaUrl)) return null;
+        if (Regex.IsMatch(fraganticaUrl, @"\.(?:avif|gif|jpe?g|png|webp)(?:\?.*)?$", RegexOptions.IgnoreCase))
+            return fraganticaUrl;
         var m = Regex.Match(fraganticaUrl, @"-(\d+)\.html$");
         if (!m.Success) return null;
         return $"https://fimgs.net/mdimg/perfume/375x500.{m.Groups[1].Value}.jpg";
@@ -408,6 +592,8 @@ public static class DbInitializer
     {
         var candidates = new[]
         {
+            Path.Combine(AppContext.BaseDirectory, "Data", "fra_unified_cleaned.csv"),
+            Path.Combine(Directory.GetCurrentDirectory(), "Data", "fra_unified_cleaned.csv"),
             Path.Combine(AppContext.BaseDirectory, "Data", "fra_cleaned.csv"),
             Path.Combine(Directory.GetCurrentDirectory(), "Data", "fra_cleaned.csv"),
             Path.Combine(Directory.GetCurrentDirectory(), "..", "archive", "fra_cleaned.csv"),
@@ -415,6 +601,22 @@ public static class DbInitializer
         };
         return candidates.FirstOrDefault(File.Exists);
     }
+
+    // fra_cleaned.csv ISO-8859-1, birleşik CSV UTF-8 kodludur.
+    private static StreamReader OpenCsv(string path) => new(
+        path,
+        Path.GetFileName(path).Equals("fra_unified_cleaned.csv", StringComparison.OrdinalIgnoreCase)
+            ? Encoding.UTF8
+            : Encoding.Latin1);
+
+    // Kaynaklar farklı yazıyor (Female/Women/women); filtreler tek değer bekliyor.
+    private static string? NormalizeGender(string? val) => val?.ToLowerInvariant() switch
+    {
+        "women" or "female" => "women",
+        "men" or "male" => "men",
+        "unisex" => "unisex",
+        _ => null,
+    };
 
     private static string Get(string[] cols, Dictionary<string, int> idx, string key)
         => idx.TryGetValue(key, out var i) && i < cols.Length ? cols[i] : "";
@@ -426,6 +628,10 @@ public static class DbInitializer
         if (trimmed.Equals("unknown", StringComparison.OrdinalIgnoreCase)) return null;
         return trimmed;
     }
+
+    // Birleşik CSV'de çoğu ad düzgün yazılmıştır; yalnızca slug kalanları düzeltir.
+    private static string? PrettifySlug(string? val) =>
+        val != null && Regex.IsMatch(val, "^(?=.*[a-z])[a-z0-9_-]+$") ? Prettify(val) : val;
 
     // CSV'deki Perfume/Brand alanları slug biçiminde gelir (örn. "jean-paul-gaultier").
     // Tireleri boşluğa çevirip her kelimeyi Title Case yapar: "Jean Paul Gaultier".
