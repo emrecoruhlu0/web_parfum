@@ -104,7 +104,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    font-family: 'Fraunces', serif;
+    font-family: var(--koku-display);
 }
 
 .community-avatar {

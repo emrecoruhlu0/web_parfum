@@ -36,6 +36,7 @@
                 ImageUrl = Model.Perfume.ImageUrl,
                 Name = Model.Perfume.Name,
                 Brand = Model.Perfume.Brand,
+                Accord = Model.Perfume.Accord1,
                 Variant = "detail"
             })
             <div class="p-4">
@@ -261,16 +262,12 @@
             @foreach (var reco in Model.SimilarPerfumes)
             {
                 var p = reco.Perfume;
-                var placeholder = $"https://placehold.co/200x200/f8e8d0/d97706?text={Uri.EscapeDataString(p.Brand?.Length > 0 ? p.Brand.Substring(0, Math.Min(2, p.Brand.Length)) : "?")}";
                 <div class="col-6 col-md-4 col-lg-2">
                     <a asp-action="Details" asp-route-id="@p.Id" class="text-decoration-none">
                         <div class="parfum-card card h-100">
-                            <div class="perfume-card-img-wrap">
-                                <img src="@(string.IsNullOrEmpty(p.ImageUrl) ? placeholder : p.ImageUrl)"
-                                     alt="@p.Name"
-                                     class="perfume-card-img"
-                                     onerror="this.src='@placeholder'" />
-                            </div>
+                            @await Html.PartialAsync("_PerfumeImage", new PerfumeImageViewModel {
+                                ImageUrl = p.ImageUrl, Name = p.Name, Brand = p.Brand, Accord = p.Accord1
+                            })
                             <div class="card-body pt-2">
                                 <h6 class="font-display mb-0 text-truncate text-dark">@p.Name</h6>
                                 <p class="text-muted small mb-2 text-truncate">@p.Brand</p>
@@ -278,8 +275,8 @@
                                     @foreach (var accord in reco.MatchingAccords)
                                     {
                                         var s = AccordVisual.Get(accord);
-                                        <span class="badge border" style="font-size:.6rem;background:@(s.Hex)20;color:@s.Hex;border-color:@(s.Hex)55 !important">
-                                            <i class="bi @s.Icon me-1"></i>@accord
+                                        <span class="accord-tag" style="--accord:@s.Hex">
+                                            @accord
                                         </span>
                                     }
                                     @if (!reco.MatchingAccords.Any() && p.RatingValue.HasValue)

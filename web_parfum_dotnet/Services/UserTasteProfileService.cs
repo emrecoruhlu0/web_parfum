@@ -45,7 +45,7 @@ public class UserTasteProfileService(AppDbContext db)
     // NOTE: cache yok — küçük veri seti için her istek hesaplama yeterli.
     // Yavaşlama olursa IMemoryCache eklenebilir (key: $"taste:{userId}").
 
-    private const string DefaultSillageHex = "#5C3D2E";
+    private const string DefaultSillageHex = "#8E5A9B";
 
     /// <summary>Layout sillage çizgisi için baskın pozitif akor rengi.</summary>
     public async Task<string> GetSillageColorAsync(int userId)

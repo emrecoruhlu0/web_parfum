@@ -9,11 +9,11 @@ body {
 
 .font-display,
 .font-serif {
-    font-family: 'Fraunces', serif;
+    font-family: var(--koku-display);
 }
 
 .font-data {
-    font-family: 'IBM Plex Mono', monospace;
+    font-family: var(--koku-data);
 }
 
 .bg-light-parfum {
@@ -64,7 +64,7 @@ body {
 }
 
 .sidebar-brand {
-    font-family: 'Fraunces', serif;
+    font-family: var(--koku-display);
     font-size: 1.5rem;
     font-weight: 700;
     color: var(--koku-ink);
@@ -138,7 +138,7 @@ body {
 }
 
 .public-topbar .brand {
-    font-family: 'Fraunces', serif;
+    font-family: var(--koku-display);
     font-size: 1.35rem;
     font-weight: 700;
     color: var(--koku-ink);
@@ -177,7 +177,7 @@ body {
 }
 
 .mobile-topbar .brand {
-    font-family: 'Fraunces', serif;
+    font-family: var(--koku-display);
     font-size: 1.25rem;
     font-weight: 700;
     margin-left: 4px;
@@ -248,7 +248,7 @@ body {
 }
 
 .auth-split-visual .brand-mark {
-    font-family: 'Fraunces', serif;
+    font-family: var(--koku-display);
     font-size: 3rem;
     font-weight: 700;
     letter-spacing: -0.03em;
@@ -305,7 +305,7 @@ body {
 
 .auth-panel .brand-sm,
 .auth-card .brand-sm {
-    font-family: 'Fraunces', serif;
+    font-family: var(--koku-display);
     font-size: 2rem;
     font-weight: 700;
     color: var(--koku-ink);

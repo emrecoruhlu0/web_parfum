@@ -1,24 +1,24 @@
 /* Koku. design tokens — docs/DESIGN.md */
 :root {
     /* Surfaces */
-    --koku-paper:        #F0EAE0;
-    --koku-paper-raised: #F7F3EC;
+    --koku-paper:        #F3F3F7;
+    --koku-paper-raised: #F8F8FB;
     --koku-surface:      #FFFFFF;
-    --koku-mist:         #E4DDD2;
-    --koku-mist-strong:  #D4CBC0;
+    --koku-mist:         #E4E2EB;
+    --koku-mist-strong:  #CFCBDA;
 
     /* Ink */
-    --koku-ink:          #1A1614;
-    --koku-ink-soft:     #5C534A;
-    --koku-ink-muted:    #8A8076;
-    --koku-ink-faint:    #B0A89E;
+    --koku-ink:          #261C30;
+    --koku-ink-soft:     #51475E;
+    --koku-ink-muted:    #6E657B;
+    --koku-ink-faint:    #A39CAF;
 
     /* Action */
-    --koku-resin:        #5C3D2E;
-    --koku-resin-hover:  #4A3024;
-    --koku-resin-soft:   rgba(92, 61, 46, 0.10);
-    --koku-gold:         #A67C52;
-    --koku-gold-soft:    rgba(166, 124, 82, 0.14);
+    --koku-resin:        #54285C;
+    --koku-resin-hover:  #421E49;
+    --koku-resin-soft:   rgba(84, 40, 92, 0.08);
+    --koku-gold:         #DE9A1F;
+    --koku-gold-soft:    rgba(222, 154, 31, 0.16);
 
     /* Status */
     --koku-success:      #3D6B4F;
@@ -26,10 +26,16 @@
     --koku-danger:       #9E3B30;
     --koku-danger-soft:  rgba(158, 59, 48, 0.10);
 
+    --koku-info:         #2F6F8F;
+
+    /* Type */
+    --koku-display:      'Bricolage Grotesque', 'Figtree', sans-serif;
+    --koku-data:         'Figtree', sans-serif;
+
     /* Shadow & radius */
-    --koku-shadow-sm:    0 1px 3px rgba(26, 22, 20, 0.06);
-    --koku-shadow-md:    0 4px 16px rgba(26, 22, 20, 0.08);
-    --koku-shadow-lg:    0 12px 40px rgba(26, 22, 20, 0.12);
+    --koku-shadow-sm:    0 1px 3px rgba(38, 28, 48, 0.06);
+    --koku-shadow-md:    0 4px 16px rgba(38, 28, 48, 0.08);
+    --koku-shadow-lg:    0 12px 40px rgba(38, 28, 48, 0.12);
     --koku-radius-sm:    8px;
     --koku-radius-md:    12px;
     --koku-radius-lg:    16px;

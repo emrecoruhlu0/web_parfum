@@ -30,14 +30,14 @@ else
         @foreach (var p in Model)
         {
             <div class="col">
-                @{ var likesPh = $"https://placehold.co/80x80/f8e8d0/d97706?text={Uri.EscapeDataString(p.Brand?.Length > 0 ? p.Brand.Substring(0, Math.Min(2, p.Brand.Length)) : "?")}"; }
+                @{ var likesPh = "/images/bottle.svg"; }
                 <a asp-controller="Perfumes" asp-action="Details" asp-route-id="@p.Id"
                    class="text-decoration-none">
                     <div class="parfum-card p-3 h-100 d-flex align-items-center gap-3">
                         <img src="@(string.IsNullOrEmpty(p.ImageUrl) ? likesPh : p.ImageUrl)"
                              alt="@p.Name"
                              class="flex-shrink-0"
-                             style="width:56px;height:56px;border-radius:10px;object-fit:cover;border:1px solid #f0ece6;"
+                             style="width:56px;height:56px;border-radius:10px;object-fit:contain;background:#fff;border:1px solid var(--koku-mist);"
                              onerror="this.src='@likesPh'" />
                         <div class="flex-grow-1 min-w-0">
                             <div class="fw-medium text-dark text-truncate">@p.Name</div>

@@ -10,7 +10,7 @@
 //   </div>
 
 (function () {
-    const PLACEHOLDER = 'https://placehold.co/36x36/f8e8d0/d97706?text=%3F';
+    const PLACEHOLDER = '/images/bottle.svg';
 
     function debounce(fn, ms) {
         let t;

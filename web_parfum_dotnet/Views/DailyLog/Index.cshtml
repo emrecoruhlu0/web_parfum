@@ -8,7 +8,6 @@
 
 <div class="page-toolbar-row">
     @await Html.PartialAsync("_PageToolbar", new PageToolbarViewModel {
-        Eyebrow = "Koku defteri",
         Title = "Günlük log",
         Subtitle = "Her gün sürdüğün kokuyu takvimde gör."
     })
@@ -21,7 +20,6 @@
 
 <div class="koku-card calendar-hero mb-4">
     <div class="calendar-hero-intro">
-        <p class="page-eyebrow">@Model.MonthName</p>
         <p class="calendar-log-count mb-0">@Model.TotalLogsThisMonth kayıt bu ay</p>
     </div>
     <div class="d-flex align-items-center justify-content-between mb-3">
@@ -68,7 +66,7 @@
                                 dayLogs[0].Perfume.Accord3)
                             : null;
                         var cellStyle = primaryStyle != null
-                            ? $"background:{primaryStyle.Hex}18;border-color:{primaryStyle.Hex}55"
+                            ? $"--accord:{primaryStyle.Hex}"
                             : "";
                         var tooltipText = (hasLogs && dayLogs != null)
                             ? string.Join(" · ", dayLogs.Select(l => $"{l.Perfume.Name}"))
@@ -128,7 +126,7 @@
         @foreach (var c in Model.OwnedCollection)
         {
             var st = AccordVisual.ForPerfume(c.Perfume.Accord1, c.Perfume.Accord2, c.Perfume.Accord3);
-            var ph = $"https://placehold.co/120x120/f8e8d0/d97706?text={Uri.EscapeDataString(c.Perfume.Brand?.Length > 0 ? c.Perfume.Brand.Substring(0, Math.Min(2, c.Perfume.Brand.Length)) : "?")}";
+            var ph = "/images/bottle.svg";
             <button type="button" class="owned-card"
                     data-quick-log
                     data-id="@c.Perfume.Id"
@@ -283,7 +281,7 @@
 
             const chip = document.createElement('span');
             chip.className = 'perfume-chip-selected';
-            const img = p.image || 'https://placehold.co/36x36/f8e8d0/d97706?text=?';
+            const img = p.image || '/images/bottle.svg';
             chip.innerHTML = `
                 <img src="${img}" alt="" />
                 <span class="pc-text"></span>

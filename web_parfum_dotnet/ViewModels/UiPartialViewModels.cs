@@ -8,6 +8,10 @@ public class PerfumeImageViewModel
     /// <summary>card | thumb-sm | thumb-md | detail</summary>
     public string Variant { get; set; } = "card";
     public string? CssClass { get; set; }
+    /// <summary>Zemin rengini belirleyen baskın akor.</summary>
+    public string? Accord { get; set; }
+    /// <summary>Zemindeki sıvı seviyesi (yüzde); boşsa varsayılan.</summary>
+    public int? Level { get; set; }
     public string? Alt { get; set; }
 }
 

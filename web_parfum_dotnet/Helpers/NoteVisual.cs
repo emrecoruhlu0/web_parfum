@@ -11,16 +11,16 @@ public static class NoteVisual
     private static readonly Dictionary<string, Style> Map = new(StringComparer.OrdinalIgnoreCase)
     {
         // Narenciye
-        ["bergamot"]     = new("bi-lemon", "#f5b441"),
-        ["lemon"]        = new("bi-lemon-fill", "#f5d442"),
-        ["orange"]       = new("bi-lemon-fill", "#f59042"),
-        ["mandarin"]     = new("bi-lemon-fill", "#f59042"),
-        ["mandarin orange"] = new("bi-lemon-fill", "#f59042"),
-        ["grapefruit"]   = new("bi-lemon", "#f5816a"),
-        ["lime"]         = new("bi-lemon", "#9bcc3e"),
-        ["yuzu"]         = new("bi-lemon", "#f5c441"),
-        ["citruses"]     = new("bi-lemon", "#f5b441"),
-        ["citrus"]       = new("bi-lemon", "#f5b441"),
+        ["bergamot"]     = new("bi-sun", "#f5b441"),
+        ["lemon"]        = new("bi-sun-fill", "#f5d442"),
+        ["orange"]       = new("bi-sun-fill", "#f59042"),
+        ["mandarin"]     = new("bi-sun-fill", "#f59042"),
+        ["mandarin orange"] = new("bi-sun-fill", "#f59042"),
+        ["grapefruit"]   = new("bi-sun", "#f5816a"),
+        ["lime"]         = new("bi-sun", "#9bcc3e"),
+        ["yuzu"]         = new("bi-sun", "#f5c441"),
+        ["citruses"]     = new("bi-sun", "#f5b441"),
+        ["citrus"]       = new("bi-sun", "#f5b441"),
         ["neroli"]       = new("bi-flower2", "#f5e6c4"),
         ["petitgrain"]   = new("bi-tree", "#9bcc3e"),
 

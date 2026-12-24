@@ -15,7 +15,7 @@
 
 /* Profile tab pills */
 .nav-link.active-tab {
-    background-color: rgba(217, 119, 6, 0.15);
+    background-color: rgba(84, 40, 92, 0.15);
     color: var(--parfum-amber);
     font-weight: 600;
     border-radius: 8px;
@@ -37,7 +37,7 @@
     text-align: center;
     font-size: .75rem;
     font-weight: 600;
-    color: #888;
+    color: var(--koku-ink-muted);
     padding: 4px 0 8px;
     text-transform: uppercase;
 }
@@ -47,15 +47,15 @@
     border-radius: 8px;
     padding: 6px;
     cursor: pointer;
-    background: #fafafa;
-    border: 1px solid #f0ece6;
+    background: var(--koku-paper-raised);
+    border: 1px solid var(--koku-mist);
     transition: background 0.15s;
     position: relative;
 }
 
 .calendar-cell:hover:not(.empty) {
-    background: #f0e8d8;
-    border-color: #ddd0b8;
+    background: var(--koku-mist);
+    border-color: var(--koku-mist-strong);
 }
 
 .calendar-cell.empty {
@@ -65,7 +65,7 @@
 }
 
 .calendar-cell.today {
-    background: rgba(217, 119, 6, 0.08);
+    background: rgba(84, 40, 92, 0.08);
     border-color: var(--parfum-amber);
 }
 
@@ -77,7 +77,7 @@
 .calendar-day-num {
     font-size: .85rem;
     font-weight: 600;
-    color: #333;
+    color: var(--koku-ink-soft);
 }
 
 .calendar-dots {
@@ -124,7 +124,7 @@
 
 .owned-card {
     background: #fff;
-    border: 1px solid #f0e8db;
+    border: 1px solid var(--koku-mist);
     border-left: 4px solid var(--accord-color, #e5dccd);
     border-radius: 12px;
     padding: 10px;
@@ -152,7 +152,7 @@
     flex-shrink: 0;
     border-radius: 8px;
     overflow: hidden;
-    background: #f8f0e8;
+    background: var(--koku-paper-raised);
 }
 
 .owned-card-img-wrap img {
@@ -181,14 +181,14 @@
 .owned-card-name {
     font-weight: 600;
     font-size: .82rem;
-    color: #2c2c2c;
+    color: var(--koku-ink);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
 }
 
 .owned-card-brand {
-    color: #999;
+    color: var(--koku-ink-muted);
     font-size: .72rem;
     white-space: nowrap;
     overflow: hidden;
@@ -222,8 +222,8 @@
 }
 
 .chat-bubble-theirs {
-    background: #f0ece8;
-    color: #333;
+    background: var(--koku-paper-raised);
+    color: var(--koku-ink-soft);
     border-bottom-left-radius: 4px;
 }
 
@@ -240,7 +240,7 @@
 
 /* Notification items */
 .notification-item {
-    border-bottom: 1px solid #f0ece6;
+    border-bottom: 1px solid var(--koku-mist);
     transition: background 0.15s;
 }
 
@@ -257,7 +257,7 @@
     width: 36px;
     height: 36px;
     border-radius: 50%;
-    background: #f8f4f0;
+    background: var(--koku-paper-raised);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -266,7 +266,7 @@
 
 /* Conversation list */
 .conversation-row {
-    border-bottom: 1px solid #f0ece6;
+    border-bottom: 1px solid var(--koku-mist);
     transition: background 0.15s;
     color: inherit;
 }
@@ -276,11 +276,11 @@
 }
 
 .conversation-row:hover {
-    background: #faf7f4;
+    background: var(--koku-paper-raised);
 }
 
 .conversation-row.unread {
-    background: rgba(217, 119, 6, 0.04);
+    background: rgba(84, 40, 92, 0.04);
 }
 
 /* Utility */
@@ -292,7 +292,7 @@
     aspect-ratio: 1 / 1;
     overflow: hidden;
     border-radius: 12px 12px 0 0;
-    background: #f8f0e8;
+    background: var(--koku-paper-raised);
 }
 
 .perfume-card-img {
@@ -319,7 +319,7 @@
     right: 0;
     z-index: 1080;
     background: #fff;
-    border: 1px solid #eee2d4;
+    border: 1px solid var(--koku-mist);
     border-radius: 10px;
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
     max-height: 320px;
@@ -338,14 +338,14 @@
     gap: 10px;
     padding: 8px 10px;
     cursor: pointer;
-    border-bottom: 1px solid #f6f0e7;
+    border-bottom: 1px solid var(--koku-mist);
     transition: background 0.12s;
 }
 
 .perfume-autocomplete-item:last-child { border-bottom: none; }
 .perfume-autocomplete-item:hover,
 .perfume-autocomplete-item.active {
-    background: #faf3e9;
+    background: var(--koku-paper-raised);
 }
 
 .perfume-autocomplete-item img {
@@ -354,7 +354,7 @@
     object-fit: cover;
     border-radius: 6px;
     flex-shrink: 0;
-    border: 1px solid #f0ece6;
+    border: 1px solid var(--koku-mist);
 }
 
 .perfume-autocomplete-item .pa-meta {
@@ -363,7 +363,7 @@
 
 .perfume-autocomplete-item .pa-name {
     font-weight: 500;
-    color: #222;
+    color: var(--koku-ink);
     font-size: .92rem;
     white-space: nowrap;
     overflow: hidden;
@@ -371,14 +371,14 @@
 }
 
 .perfume-autocomplete-item .pa-brand {
-    color: #888;
+    color: var(--koku-ink-muted);
     font-size: .78rem;
 }
 
 .perfume-autocomplete-empty {
     padding: 12px;
     text-align: center;
-    color: #999;
+    color: var(--koku-ink-muted);
     font-size: .85rem;
 }
 
@@ -386,9 +386,9 @@
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    background: #fdf2e0;
-    border: 1px solid #f6e2bf;
-    color: #92580f;
+    background: var(--koku-resin-soft);
+    border: 1px solid var(--koku-mist);
+    color: var(--koku-resin);
     padding: 4px 10px 4px 4px;
     border-radius: 999px;
     font-size: .85rem;
@@ -404,7 +404,7 @@
 .perfume-chip-selected .pc-clear {
     background: none;
     border: none;
-    color: #92580f;
+    color: var(--koku-resin);
     cursor: pointer;
     padding: 0 4px;
     line-height: 1;
@@ -414,7 +414,7 @@
 /* Filter UI — Keşfet sayfası */
 .filter-card {
     background: #fff;
-    border: 1px solid #f0e8db;
+    border: 1px solid var(--koku-mist);
     border-radius: 16px;
     padding: 18px 20px;
     box-shadow: 0 1px 2px rgba(0, 0, 0, 0.02);
@@ -430,16 +430,16 @@
     left: 14px;
     top: 50%;
     transform: translateY(-50%);
-    color: #b89e7e;
+    color: var(--koku-ink-muted);
     pointer-events: none;
 }
 
 .filter-search-input {
     width: 100%;
     padding: 12px 14px 12px 40px;
-    border: 1px solid #ece1cf;
+    border: 1px solid var(--koku-mist);
     border-radius: 999px;
-    background: #fdfaf5;
+    background: var(--koku-paper-raised);
     font-size: .95rem;
     transition: border-color 0.15s, background 0.15s;
 }
@@ -448,7 +448,7 @@
     outline: none;
     border-color: var(--parfum-amber);
     background: #fff;
-    box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.08);
+    box-shadow: 0 0 0 3px rgba(84, 40, 92, 0.08);
 }
 
 .filter-chips {
@@ -461,9 +461,9 @@
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    background: #fdfaf5;
-    border: 1px solid #ece1cf;
-    color: #6b5a44;
+    background: var(--koku-paper-raised);
+    border: 1px solid var(--koku-mist);
+    color: var(--koku-ink-soft);
     padding: 5px 12px;
     border-radius: 999px;
     font-size: .82rem;
@@ -474,9 +474,9 @@
 }
 
 .filter-chip:hover {
-    background: #faf3e9;
-    border-color: #e6d5b8;
-    color: #6b5a44;
+    background: var(--koku-paper-raised);
+    border-color: var(--koku-mist-strong);
+    color: var(--koku-ink-soft);
 }
 
 .filter-chip.active {
@@ -517,14 +517,14 @@
 
 .filter-toggle-btn {
     background: transparent;
-    border: 1px dashed #d4c4a8;
-    color: #92580f;
+    border: 1px dashed var(--koku-mist-strong);
+    color: var(--koku-resin);
     font-weight: 500;
     cursor: pointer;
 }
 
 .filter-toggle-btn:hover {
-    background: #fdf2e0;
+    background: var(--koku-resin-soft);
     border-style: solid;
 }
 
@@ -542,12 +542,12 @@
     display: flex;
     align-items: center;
     width: 100%;
-    background: #fdfaf5;
-    border: 1px solid #ece1cf;
+    background: var(--koku-paper-raised);
+    border: 1px solid var(--koku-mist);
     border-radius: 999px;
     padding: 9px 16px;
     font-size: .9rem;
-    color: #6b5a44;
+    color: var(--koku-ink-soft);
     cursor: pointer;
     transition: all 0.15s;
     text-align: left;
@@ -561,7 +561,7 @@
 .brand-dropdown.open .brand-dropdown-trigger {
     border-color: var(--parfum-amber);
     background: #fff;
-    box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.08);
+    box-shadow: 0 0 0 3px rgba(84, 40, 92, 0.08);
 }
 
 .brand-dropdown.open .brand-dropdown-trigger > .bi-chevron-down {
@@ -571,11 +571,11 @@
 .brand-dropdown-trigger > .bi-chevron-down {
     transition: transform 0.15s;
     font-size: .8rem;
-    color: #b89e7e;
+    color: var(--koku-ink-muted);
 }
 
 .brand-clear {
-    color: #b89e7e;
+    color: var(--koku-ink-muted);
     text-decoration: none;
     line-height: 1;
     transition: color 0.12s;
@@ -590,7 +590,7 @@
     right: 0;
     z-index: 1050;
     background: #fff;
-    border: 1px solid #ece1cf;
+    border: 1px solid var(--koku-mist);
     border-radius: 14px;
     box-shadow: 0 10px 32px rgba(0, 0, 0, 0.1);
     overflow: hidden;
@@ -601,8 +601,8 @@
 .brand-dropdown-search {
     position: relative;
     padding: 10px 12px;
-    border-bottom: 1px solid #f6f0e7;
-    background: #fdfaf5;
+    border-bottom: 1px solid var(--koku-mist);
+    background: var(--koku-paper-raised);
 }
 
 .brand-dropdown-search i {
@@ -610,7 +610,7 @@
     left: 22px;
     top: 50%;
     transform: translateY(-50%);
-    color: #b89e7e;
+    color: var(--koku-ink-muted);
     pointer-events: none;
     font-size: .85rem;
 }
@@ -618,7 +618,7 @@
 .brand-dropdown-search input {
     padding-left: 28px;
     border-radius: 999px;
-    border: 1px solid #ece1cf;
+    border: 1px solid var(--koku-mist);
     background: #fff;
 }
 
@@ -633,7 +633,7 @@
     align-items: center;
     gap: 8px;
     padding: 8px 14px;
-    color: #444;
+    color: var(--koku-ink-soft);
     text-decoration: none;
     transition: background 0.1s;
     cursor: pointer;
@@ -641,20 +641,20 @@
 }
 
 .brand-dropdown-item:hover {
-    background: #faf3e9;
-    color: #444;
+    background: var(--koku-paper-raised);
+    color: var(--koku-ink-soft);
 }
 
 .brand-dropdown-item.active {
-    background: #fdf2e0;
-    color: #92580f;
+    background: var(--koku-resin-soft);
+    color: var(--koku-resin);
     font-weight: 600;
 }
 
 .brand-dropdown-item .brand-name { flex: 1; min-width: 0; }
 .brand-dropdown-item .brand-count {
-    background: #f0e8db;
-    color: #8a7654;
+    background: var(--koku-mist);
+    color: var(--koku-ink-soft);
     border-radius: 999px;
     padding: 1px 8px;
     font-size: .72rem;
@@ -675,7 +675,7 @@
     display: none;
     padding: 16px;
     text-align: center;
-    color: #999;
+    color: var(--koku-ink-muted);
     font-size: .85rem;
 }
 
@@ -766,7 +766,7 @@
 .filter-section-label {
     font-size: .72rem;
     font-weight: 600;
-    color: #9c8267;
+    color: var(--koku-ink-muted);
     text-transform: uppercase;
     letter-spacing: 0.06em;
     margin-bottom: 6px;
@@ -779,23 +779,23 @@
     flex-wrap: wrap;
     padding-top: 12px;
     margin-top: 12px;
-    border-top: 1px dashed #f0e2cf;
+    border-top: 1px dashed var(--koku-mist);
 }
 
 .filter-active-pill {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    background: #fff7ea;
-    color: #92580f;
-    border: 1px solid #f6e2bf;
+    background: var(--koku-paper-raised);
+    color: var(--koku-resin);
+    border: 1px solid var(--koku-mist);
     border-radius: 999px;
     padding: 3px 4px 3px 10px;
     font-size: .78rem;
 }
 
 .filter-active-pill a {
-    color: #92580f;
+    color: var(--koku-resin);
     text-decoration: none;
     line-height: 1;
     padding: 0 6px;
@@ -805,24 +805,24 @@
 .filter-active-pill a:hover { background: rgba(146, 88, 15, 0.1); }
 
 .filter-sort-select {
-    border: 1px solid #ece1cf;
-    background: #fdfaf5;
+    border: 1px solid var(--koku-mist);
+    background: var(--koku-paper-raised);
     border-radius: 999px;
     padding: 6px 14px;
     font-size: .85rem;
-    color: #6b5a44;
+    color: var(--koku-ink-soft);
 }
 
 .filter-sort-select:focus {
     outline: none;
     border-color: var(--parfum-amber);
-    box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.08);
+    box-shadow: 0 0 0 3px rgba(84, 40, 92, 0.08);
 }
 
 /* Sub-tab buttons (profile collection vs.) */
 .subtab-buttons {
     display: inline-flex;
-    background: #faf3e9;
+    background: var(--koku-paper-raised);
     border-radius: 999px;
     padding: 4px;
     gap: 2px;
@@ -834,7 +834,7 @@
     padding: 6px 16px;
     border-radius: 999px;
     font-size: .85rem;
-    color: #6b5a44;
+    color: var(--koku-ink-soft);
     text-decoration: none;
     font-weight: 500;
     transition: all 0.15s;
@@ -842,7 +842,7 @@
 }
 
 .subtab-buttons .subtab-btn:hover {
-    color: #92580f;
+    color: var(--koku-resin);
 }
 
 .subtab-buttons .subtab-btn.active {
@@ -860,7 +860,7 @@
 }
 
 .subtab-buttons .subtab-btn.active .subtab-count {
-    background: rgba(217, 119, 6, 0.12);
+    background: rgba(84, 40, 92, 0.12);
 }
 
 /* === Parfüm notaları & akor chip'leri === */
@@ -885,13 +885,13 @@
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.04em;
-    color: #6c757d;
+    color: var(--koku-ink-muted);
     padding-top: 0.25rem;
 }
 
 .note-row-label i {
     font-size: 1.05rem;
-    color: #d97706;
+    color: var(--koku-resin);
 }
 
 .note-chips {
@@ -909,7 +909,7 @@
     border-radius: 999px;
     font-size: 0.82rem;
     background: color-mix(in srgb, var(--note-color) 14%, #ffffff);
-    color: #3a2f22;
+    color: var(--koku-ink-soft);
     border: 1px solid color-mix(in srgb, var(--note-color) 35%, transparent);
     transition: transform 0.15s ease, box-shadow 0.15s ease;
 }

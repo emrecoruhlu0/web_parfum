@@ -35,7 +35,7 @@
     background: var(--koku-gold-soft);
     color: var(--koku-resin);
     border: none;
-    font-family: 'IBM Plex Mono', monospace;
+    font-family: var(--koku-data);
     font-size: 0.8125rem;
 }
 
@@ -87,7 +87,7 @@
 .koku-segmented .badge {
     background: var(--koku-mist) !important;
     color: var(--koku-ink-soft) !important;
-    font-family: 'IBM Plex Mono', monospace;
+    font-family: var(--koku-data);
     font-size: 0.7rem;
 }
 
@@ -155,13 +155,13 @@
 }
 
 .feed-item-time {
-    font-family: 'IBM Plex Mono', monospace;
+    font-family: var(--koku-data);
     font-size: 0.75rem;
     color: var(--koku-ink-faint);
 }
 
 .feed-match-pct {
-    font-family: 'IBM Plex Mono', monospace;
+    font-family: var(--koku-data);
     font-size: 0.75rem;
 }
 
@@ -191,7 +191,7 @@
 }
 
 .detail-stat strong {
-    font-family: 'IBM Plex Mono', monospace;
+    font-family: var(--koku-data);
     font-size: 1.25rem;
     color: var(--koku-ink);
 }
@@ -262,7 +262,7 @@
 }
 
 .perfume-grid-meta {
-    font-family: 'IBM Plex Mono', monospace;
+    font-family: var(--koku-data);
     color: var(--koku-ink-muted);
 }
 
@@ -284,12 +284,12 @@
 }
 
 .calendar-month-title {
-    font-family: 'Fraunces', serif;
+    font-family: var(--koku-display);
     font-weight: 700;
 }
 
 .calendar-log-count {
-    font-family: 'IBM Plex Mono', monospace;
+    font-family: var(--koku-data);
     font-size: 0.75rem;
 }
 
@@ -357,7 +357,7 @@
 }
 
 .modal-title {
-    font-family: 'Fraunces', serif;
+    font-family: var(--koku-display);
     font-weight: 600;
 }
 
@@ -417,7 +417,7 @@
 }
 
 .koku-prose h1 {
-    font-family: 'Fraunces', serif;
+    font-family: var(--koku-display);
     color: var(--koku-ink);
 }
 

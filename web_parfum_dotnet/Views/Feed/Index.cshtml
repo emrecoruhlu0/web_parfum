@@ -3,6 +3,7 @@
 @{
     ViewData["Title"] = "Ana Akış";
     ViewData["ActivePage"] = "Feed";
+    ViewData["ContentWidth"] = "wide";
     var todayLabel = DateTime.Today.ToString("d MMMM yyyy", System.Globalization.CultureInfo.GetCultureInfo("tr-TR"));
 }
 
@@ -27,7 +28,6 @@
     <section class="feed-section feed-rec-strip">
         <div class="feed-rec-strip-header d-flex align-items-end justify-content-between gap-2 flex-wrap">
             <div>
-                <p class="page-eyebrow mb-1">Koku profilin</p>
                 <h2 class="feed-rec-strip-title">Sana özel öneriler</h2>
             </div>
             <a asp-controller="Profile" asp-action="View"
@@ -39,16 +39,14 @@
         <div class="d-flex gap-3 overflow-auto pb-2 feed-rec-scroll">
             @foreach (var r in Model.Recommendations)
             {
-                var recPh = $"https://placehold.co/80x80/f8e8d0/d97706?text={Uri.EscapeDataString(r.Perfume.Brand?.Length > 0 ? r.Perfume.Brand.Substring(0, Math.Min(2, r.Perfume.Brand.Length)) : "?")}";
                 bool? fbState = Model.FeedbackStates.TryGetValue(r.Perfume.Id, out var fb) ? fb : null;
                 <div class="flex-shrink-0 feed-rec-card" data-rec-card>
-                    <div class="koku-card p-3 h-100 d-flex flex-column">
+                    <div class="koku-card h-100 d-flex flex-column">
                         <a asp-controller="Perfumes" asp-action="Details" asp-route-id="@r.Perfume.Id"
                            class="text-decoration-none">
-                            <img src="@(string.IsNullOrEmpty(r.Perfume.ImageUrl) ? recPh : r.Perfume.ImageUrl)"
-                                 alt="@r.Perfume.Name"
-                                 style="width:100%;height:120px;border-radius:8px;object-fit:cover;border:1px solid #f0ece6;"
-                                 onerror="this.src='@recPh'" />
+                            @await Html.PartialAsync("_PerfumeImage", new PerfumeImageViewModel {
+                                ImageUrl = r.Perfume.ImageUrl, Name = r.Perfume.Name, Brand = r.Perfume.Brand, Accord = r.Perfume.Accord1
+                            })
                             <div class="mt-2">
                                 <div class="fw-medium text-dark text-truncate">@r.Perfume.Name</div>
                                 <div class="text-muted small text-truncate">@r.Perfume.Brand</div>
@@ -204,7 +202,7 @@ else
                 @foreach (var p in Model.FallbackPopular)
                 {
                     <div class="col">
-                        @{ var feedPh = $"https://placehold.co/80x80/f8e8d0/d97706?text={Uri.EscapeDataString(p.Brand?.Length > 0 ? p.Brand.Substring(0, Math.Min(2, p.Brand.Length)) : "?")}"; }
+                        @{ var feedPh = "/images/bottle.svg"; }
                         <a asp-controller="Perfumes" asp-action="Details" asp-route-id="@p.Id"
                            class="text-decoration-none">
                             <div class="parfum-card p-3 h-100">
@@ -212,7 +210,7 @@ else
                                     <img src="@(string.IsNullOrEmpty(p.ImageUrl) ? feedPh : p.ImageUrl)"
                                          alt="@p.Name"
                                          class="flex-shrink-0"
-                                         style="width:48px;height:48px;border-radius:10px;object-fit:cover;border:1px solid #f0ece6;"
+                                         style="width:48px;height:48px;border-radius:10px;object-fit:contain;background:#fff;border:1px solid var(--koku-mist);"
                                          onerror="this.src='@feedPh'" />
                                     <div>
                                         <div class="fw-medium text-dark">@p.Name</div>

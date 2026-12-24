@@ -6,6 +6,17 @@
 
 ---
 
+## 0. Güncelleme — Aralık 2026 (sürüm 2.0)
+
+Bu bölüm aşağıdaki renk, tipografi ve sillage çizgisi kararlarının yerine geçer. Uygulama: `wwwroot/css/koku-tokens.css` ve en son yüklenen `koku-theme.css`.
+
+- **İmza öğe, parfüm sahnesi:** Her parfüm, baskın akorunun renginde bir zeminde durur (`--accord`); zeminin alt kısmı şişedeki sıvı gibi daha doygundur (`--level`). Koleksiyonda seviye, şişenin gerçek doluluğudur. Takvimde loglu günler aynı şekilde dolar.
+- **Renk:** Soğuk açık zemin `#F3F3F7`, metin `#261C30`, aksiyon mürdüm `#54285C`, puan `#DE9A1F`.
+- **Yazı:** Başlıklar Bricolage Grotesque, gövde Figtree. Etiketler büyük harfe çevrilmez.
+- **Etiketler:** Metin her zaman koyu; akor rengi yalnızca ikon, nokta veya seçili zeminde.
+
+---
+
 ## 1. Özet
 
 **Koku.** parfüm meraklıları için Türkçe bir sosyal platformdur. Kullanıcılar parfüm keşfeder, koleksiyonlarını yönetir, günlük kullanımlarını kaydeder ve koku profillerine göre öneri alır.

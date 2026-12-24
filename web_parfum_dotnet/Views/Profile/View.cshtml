@@ -181,13 +181,13 @@
                 <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-3">
                     @foreach (var c in Model.CollectionItems)
                     {
-                        var profPh = $"https://placehold.co/80x80/f8e8d0/d97706?text={Uri.EscapeDataString(c.Perfume.Brand?.Length > 0 ? c.Perfume.Brand.Substring(0, Math.Min(2, c.Perfume.Brand.Length)) : "?")}";
+                        var profPh = "/images/bottle.svg";
                         <div class="col">
                             <div class="parfum-card p-3 d-flex align-items-center gap-3">
                                 <img src="@(string.IsNullOrEmpty(c.Perfume.ImageUrl) ? profPh : c.Perfume.ImageUrl)"
                                      alt="@c.Perfume.Name"
                                      class="flex-shrink-0"
-                                     style="width:48px;height:48px;border-radius:10px;object-fit:cover;border:1px solid #f0ece6;"
+                                     style="width:48px;height:48px;border-radius:10px;object-fit:contain;background:#fff;border:1px solid var(--koku-mist);"
                                      onerror="this.src='@profPh'" />
                                 <div class="flex-grow-1 min-w-0">
                                     <a asp-controller="Perfumes" asp-action="Details" asp-route-id="@c.PerfumeId"
@@ -385,14 +385,14 @@
                         <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-3">
                             @foreach (var r in Model.Recommendations)
                             {
-                                var recPh = $"https://placehold.co/80x80/f8e8d0/d97706?text={Uri.EscapeDataString(r.Perfume.Brand?.Length > 0 ? r.Perfume.Brand.Substring(0, Math.Min(2, r.Perfume.Brand.Length)) : "?")}";
+                                var recPh = "/images/bottle.svg";
                                 bool? fbState = Model.FeedbackStates.TryGetValue(r.Perfume.Id, out var fb) ? fb : null;
                                 <div class="col" data-rec-card>
                                     <div class="parfum-card p-3 d-flex align-items-center gap-3" style="border:1px solid #f3eee5">
                                         <img src="@(string.IsNullOrEmpty(r.Perfume.ImageUrl) ? recPh : r.Perfume.ImageUrl)"
                                              alt="@r.Perfume.Name"
                                              class="flex-shrink-0"
-                                             style="width:56px;height:56px;border-radius:10px;object-fit:cover;border:1px solid #f0ece6;"
+                                             style="width:56px;height:56px;border-radius:10px;object-fit:contain;background:#fff;border:1px solid var(--koku-mist);"
                                              onerror="this.src='@recPh'" />
                                         <div class="flex-grow-1 min-w-0">
                                             <a asp-controller="Perfumes" asp-action="Details" asp-route-id="@r.Perfume.Id"

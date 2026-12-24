@@ -37,6 +37,7 @@
                 ImageUrl = Model.Perfume.ImageUrl,
                 Name = Model.Perfume.Name,
                 Brand = Model.Perfume.Brand,
+                Accord = Model.Perfume.Accord1,
                 Variant = "detail"
             })
             <div class="p-4">
@@ -116,7 +117,7 @@
                 }
             </div>
 
-            <h3 class="h6 text-muted text-uppercase mt-4 mb-2" style="letter-spacing:.08em">Ana akorlar</h3>
+            <h3 class="filter-section-label">Ana akorlar</h3>
             <div class="d-flex flex-wrap gap-2">
                 @{
                     var accords = new[]
@@ -196,6 +197,7 @@
                                 ImageUrl = p.ImageUrl,
                                 Name = p.Name,
                                 Brand = p.Brand,
+                Accord = p.Accord1,
                                 Variant = "card"
                             })
                             <div class="card-body pt-2">

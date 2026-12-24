@@ -9,7 +9,6 @@
 
 <div class="page-toolbar-row">
     @await Html.PartialAsync("_PageToolbar", new PageToolbarViewModel {
-        Eyebrow = "Katalog",
         Title = "Keşfet",
         Subtitle = "Akor, marka ve notaya göre ara."
     })
@@ -61,7 +60,7 @@
                     <a href="javascript:void(0)"
                        class="filter-chip filter-chip-color @(gActive ? "active" : "")"
                        data-filter="Gender" data-value="@g.Value"
-                       style="@(gActive ? $"background:{gColor};border-color:{gColor};color:#fff" : $"color:{gColor};border-color:{gColor}33")">
+                       style="--chip:@gColor">
                         <i class="bi @gIcon"></i>
                         @g.Value <span class="chip-count">@g.Count</span>
                     </a>
@@ -92,7 +91,7 @@
                     <a href="javascript:void(0)"
                        class="filter-chip filter-chip-color @(active ? "active" : "") @(i >= accordVisible ? "filter-chip-overflow" : "")"
                        data-filter="Accord" data-value="@a.Value"
-                       style="@(active ? $"background:{st.Hex};border-color:{st.Hex};color:{st.TextHex}" : $"color:{st.Hex};border-color:{st.Hex}55;background:{st.Hex}10")">
+                       style="--chip:@st.Hex">
                         <i class="bi @st.Icon"></i>
                         @a.Value <span class="chip-count">@a.Count</span>
                     </a>

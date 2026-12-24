@@ -1,26 +1,21 @@
 @model WebParfum.ViewModels.PerfumeImageViewModel
 @{
-    var brandText = Model.Brand?.Length > 0 ? Model.Brand[..Math.Min(2, Model.Brand.Length)] : "?";
-    var placeholder = $"https://placehold.co/400x400/F0EAE0/5C3D2E?text={Uri.EscapeDataString(brandText)}";
+    const string placeholder = "/images/bottle.svg";
     var src = string.IsNullOrEmpty(Model.ImageUrl) ? placeholder : Model.ImageUrl;
     var alt = Model.Alt ?? Model.Name;
     var variant = Model.Variant ?? "card";
     var extra = Model.CssClass ?? "";
+    var level = Model.Level.HasValue ? $";--level:{Math.Clamp(Model.Level.Value, 0, 100)}%" : "";
 }
 
-@if (variant == "card")
+@if (variant is "card" or "detail")
 {
-    <div class="perfume-card-img-wrap @extra">
-        <img src="@src" alt="@alt" class="perfume-card-img" onerror="this.src='@placeholder'" />
+    <div class="perfume-stage perfume-stage--@variant @extra" style="--accord:@AccordVisual.Get(Model.Accord).Hex@(level)">
+        <img src="@src" alt="@alt" loading="lazy" onerror="this.onerror=null;this.src='@placeholder'" />
     </div>
-}
-else if (variant == "detail")
-{
-    <img src="@src" alt="@alt" class="perfume-detail-img @extra"
-         onerror="this.src='@placeholder'" />
 }
 else
 {
     <img src="@src" alt="@alt" class="perfume-thumb @(variant) @extra"
-         onerror="this.src='@placeholder'" />
+         onerror="this.onerror=null;this.src='@placeholder'" />
 }
