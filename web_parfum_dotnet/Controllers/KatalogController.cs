@@ -25,7 +25,7 @@ public class KatalogController(AppDbContext db, UserTasteProfileService tastePro
         filter.Gender = filter.Gender.Where(s => !string.IsNullOrWhiteSpace(s)).Distinct().ToList();
         filter.Accord = filter.Accord.Where(s => !string.IsNullOrWhiteSpace(s)).Distinct().ToList();
 
-        var query = db.Perfumes.AsQueryable().ApplySearch(filter.Search);
+        var query = await db.Perfumes.ApplySearchAsync(filter.Search);
 
         if (filter.Brand.Count > 0)
             query = query.Where(p => filter.Brand.Contains(p.Brand));

@@ -20,7 +20,7 @@ public class PerfumesController(AppDbContext db, ICurrentUserService currentUser
         filter.Gender = filter.Gender.Where(s => !string.IsNullOrWhiteSpace(s)).Distinct().ToList();
         filter.Accord = filter.Accord.Where(s => !string.IsNullOrWhiteSpace(s)).Distinct().ToList();
 
-        var query = db.Perfumes.AsQueryable().ApplySearch(filter.Search);
+        var query = await db.Perfumes.ApplySearchAsync(filter.Search);
 
         if (filter.Brand.Count > 0)
             query = query.Where(p => filter.Brand.Contains(p.Brand));
@@ -247,9 +247,8 @@ public class PerfumesController(AppDbContext db, ICurrentUserService currentUser
         limit = Math.Clamp(limit, 1, 25);
 
         var prefix = normalized + "%";
-        var results = await db.Perfumes
-            .AsQueryable()
-            .ApplySearch(q)
+        var matches = await db.Perfumes.ApplySearchAsync(q);
+        var results = await matches
             .Select(p => new
             {
                 p.Id, p.Name, p.Brand, p.ImageUrl, p.RatingCount,
