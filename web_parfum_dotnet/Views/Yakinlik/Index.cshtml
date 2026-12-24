@@ -30,7 +30,7 @@ else
 {
     var selected = Model.Selected;
 
-    <div class="scent-proximity">
+    <div class="scent-proximity" data-page="@yakinlik" data-details="@Url.Action("Details", detailsController)">
         <div class="scent-toolbar">
             <form action="@yakinlik" method="get" class="scent-search" data-scent-search>
                 <div class="perfume-autocomplete">
@@ -41,67 +41,60 @@ else
                     <div class="perfume-autocomplete-results"></div>
                 </div>
             </form>
-            @if (selected.Accords.Count > 0)
-            {
-                <div class="scent-views" role="group" aria-label="Görünüm" hidden>
-                    <button type="button" data-view="cark" aria-pressed="false">Çark</button>
-                    <button type="button" data-view="sise" aria-pressed="false">Şişe</button>
-                    <button type="button" data-view="harita" aria-pressed="false">Harita</button>
-                    <button type="button" data-view="imza" aria-pressed="false">İmza</button>
-                </div>
-            }
+            <div class="scent-views" role="group" aria-label="Görünüm" hidden>
+                <button type="button" data-view="cark" aria-pressed="false">Çark</button>
+                <button type="button" data-view="sise" aria-pressed="false">Şişe</button>
+                <button type="button" data-view="harita" aria-pressed="false">Harita</button>
+                <button type="button" data-view="imza" aria-pressed="false">İmza</button>
+            </div>
         </div>
 
         <div class="koku-card p-3 p-sm-4 mb-3 scent-selected">
             <div class="scent-selected-name">
                 <span class="page-eyebrow">Seçilen parfüm</span>
-                <h2 class="section-block-title mb-0">@selected.Name</h2>
-                <span class="text-koku-muted">@selected.Brand</span>
-                @if (selected.Accords.Count > 0)
-                {
-                    <span class="scent-shared">Akorlar: @string.Join(", ", selected.Accords.Select(a => a.Name))</span>
-                }
+                <h2 class="section-block-title mb-0" tabindex="-1">@selected.Name</h2>
+                <span class="text-koku-muted" data-scent-brand>@selected.Brand</span>
+                <span class="scent-shared" hidden="@(selected.Accords.Count == 0)">Akorlar: @string.Join(", ", selected.Accords.Select(a => a.Name))</span>
             </div>
             <a class="scent-page-link" asp-controller="@detailsController" asp-action="Details"
                asp-route-id="@selected.Id">Parfüm sayfası</a>
         </div>
 
-        @if (selected.Accords.Count == 0)
-        {
-            <p class="text-koku-muted">Bu parfümün akor bilgisi yok, bu yüzden yakınları gösterilemiyor.</p>
-        }
-        else if (Model.Neighbors.Count == 0)
-        {
-            <p class="text-koku-muted">Bu parfüme yakın parfüm bulunamadı.</p>
-        }
-        else
-        {
-            <div class="scent-proximity-body">
-                <figure class="scent-figure" hidden>
-                    <div class="scent-stage"></div>
-                </figure>
-                <ol class="koku-card scent-list">
-                    @foreach (var (neighbor, position) in Model.Neighbors.Select((n, i) => (n, i)))
-                    {
-                        var perfume = neighbor.Perfume;
-                        <li>
-                            <span class="scent-rank" aria-hidden="true">@(position + 1)</span>
-                            <div class="scent-item">
-                                <a class="scent-item-link" href="@yakinlik?id=@perfume.Id">
-                                    <span class="scent-item-name">@perfume.Name</span>
-                                    <span class="scent-item-brand">@perfume.Brand</span>
-                                </a>
-                                <span class="scent-shared">
-                                    @(neighbor.Shared.Count > 0 ? "Ortak: " + string.Join(", ", neighbor.Shared) : "Ortak akor yok")
-                                </span>
-                            </div>
-                            <a class="scent-page-link" asp-controller="@detailsController" asp-action="Details"
-                               asp-route-id="@perfume.Id" aria-label="Parfüm sayfası: @perfume.Name">Parfüm sayfası</a>
-                        </li>
-                    }
-                </ol>
-            </div>
-        }
+        <p class="scent-error" role="alert" hidden></p>
+        <p class="visually-hidden" aria-live="polite" data-scent-announce></p>
+
+        @* İki açıklama ve gövde hep sayfadadır; scent-proximity.js seçim değişince birini açar. *@
+        <p class="text-koku-muted" data-scent-message="no-accords" hidden="@(selected.Accords.Count > 0)">Bu parfümün akor bilgisi yok, bu yüzden yakınları gösterilemiyor.</p>
+        <p class="text-koku-muted" data-scent-message="no-neighbors" hidden="@(selected.Accords.Count == 0 || Model.Neighbors.Count > 0)">Bu parfüme yakın parfüm bulunamadı.</p>
+
+        <div class="scent-proximity-body" hidden="@(Model.Neighbors.Count == 0)">
+            <figure class="koku-card p-3 scent-figure" hidden>
+                <figcaption class="scent-caption"></figcaption>
+                <div class="scent-stage"></div>
+                <div class="scent-extra" hidden></div>
+                <ul class="scent-legend" hidden></ul>
+            </figure>
+            <ol class="koku-card scent-list">
+                @foreach (var (neighbor, position) in Model.Neighbors.Select((n, i) => (n, i)))
+                {
+                    var perfume = neighbor.Perfume;
+                    <li>
+                        <span class="scent-rank" aria-hidden="true">@(position + 1)</span>
+                        <div class="scent-item">
+                            <a class="scent-item-link" href="@yakinlik?id=@perfume.Id" data-id="@perfume.Id">
+                                <span class="scent-item-name">@perfume.Name</span>
+                                <span class="scent-item-brand">@perfume.Brand</span>
+                            </a>
+                            <span class="scent-shared">
+                                @(neighbor.Shared.Count > 0 ? "Ortak: " + string.Join(", ", neighbor.Shared) : "Ortak akor yok")
+                            </span>
+                        </div>
+                        <a class="scent-page-link" asp-controller="@detailsController" asp-action="Details"
+                           asp-route-id="@perfume.Id" aria-label="Parfüm sayfası: @perfume.Name">Parfüm sayfası</a>
+                    </li>
+                }
+            </ol>
+        </div>
 
         @* Varsayılan kodlayıcı "<" karakterini kaçırır; gevşek kodlayıcı kullanılmaz. *@
         <script type="application/json" data-scent-proximity>@Html.Raw(JsonSerializer.Serialize(Model, WebParfum.ViewModels.ScentJson.Options))</script>
@@ -110,14 +103,16 @@ else
 
 @section Scripts {
     <script>
-        // Listeden parfüm seçilince (fare ya da Enter) form gönderilir.
+        // Seçimi scent-proximity.js üstlenmezse (yüklenemediyse) form gönderilir.
         (function () {
             const form = document.querySelector('form[data-scent-search]');
             if (!form) return;
             const chosen = form.querySelector('input[type="hidden"]');
-            form.querySelector('.perfume-autocomplete-results').addEventListener('mousedown',
-                () => setTimeout(() => { if (chosen.value) form.requestSubmit(); }), true);
+            form.addEventListener('perfume-picked', e => { if (!e.defaultPrevented) form.requestSubmit(); });
             form.addEventListener('submit', e => { if (!chosen.value) e.preventDefault(); });
         })();
     </script>
+    <script src="~/js/scent-geometry.js" asp-append-version="true"></script>
+    <script src="~/js/scent-visuals.js" asp-append-version="true"></script>
+    <script src="~/js/scent-proximity.js" asp-append-version="true"></script>
 }

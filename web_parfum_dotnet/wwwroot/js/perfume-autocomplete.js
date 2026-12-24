@@ -109,6 +109,9 @@
                         input.value = '';
                         showChip(p);
                     }
+                    wrap.dispatchEvent(new CustomEvent('perfume-picked', {
+                        bubbles: true, cancelable: true, detail: { id: p.id },
+                    }));
                 });
             } catch (err) {
                 console.error('Autocomplete failed:', err);

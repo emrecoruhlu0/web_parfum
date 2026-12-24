@@ -72,13 +72,14 @@
     const shorten = name => name.length > MAX_NAME ? `${name.slice(0, MAX_NAME - 1).trimEnd()}…` : name;
 
     // Akor şişesinde nota yazısı olmadığı için her katmanın adı yanına yazılır.
-    function accordBottle(accords) {
-        const root = svg(320, 280, `Akor şişesi: ${accords.map(a => a.name).join(', ')}`);
+    // Küçük kartta yazı okunmayacağı için labels: false ile yalnız şişe çizilir.
+    function accordBottle(accords, { labels = true } = {}) {
+        const root = svg(labels ? 320 : 150, 280, `Akor şişesi: ${accords.map(a => a.name).join(', ')}`);
         const bands = bottle(root, accords.map((a, rank) => ({
             weight: RANK_WEIGHTS[rank],
             colors: [a.family === null ? UNKNOWN_HEX : FAMILIES[a.family].hex],
         })));
-        bands.forEach((band, i) => root.append(el('text', {
+        if (labels) bands.forEach((band, i) => root.append(el('text', {
             class: 'scent-accord-name', x: 152, y: band.y + band.height / 2, 'dominant-baseline': 'central',
         }, shorten(accords[i].name))));
         return root;
@@ -93,9 +94,9 @@
     const FULL_BOX = '0 18 424 264';
     const COMPACT_BOX = `${CENTER.x - 132} ${CENTER.y - 132} 264 264`;
 
-    const point = (angle, radius) =>
-        [CENTER.x + Math.cos(angle) * radius, CENTER.y + Math.sin(angle) * radius];
-    const xy = (angle, radius) => point(angle, radius).map(n => n.toFixed(2)).join(' ');
+    const point = (angle, radius, center = CENTER) =>
+        [center.x + Math.cos(angle) * radius, center.y + Math.sin(angle) * radius];
+    const xy = (angle, radius, center) => point(angle, radius, center).map(n => n.toFixed(2)).join(' ');
 
     function radial(families, title) {
         const present = families
@@ -124,11 +125,11 @@
         return root;
     }
 
-    function sector(angle, radius) {
+    function sector(angle, radius, inner = INNER, center = CENTER) {
         const a = angle - HALF + 0.02;
         const b = angle + HALF - 0.02;
-        return `M ${xy(a, INNER)} L ${xy(a, radius)} A ${radius} ${radius} 0 0 1 ${xy(b, radius)}`
-            + ` L ${xy(b, INNER)} A ${INNER} ${INNER} 0 0 0 ${xy(a, INNER)} Z`;
+        return `M ${xy(a, inner, center)} L ${xy(a, radius, center)} A ${radius} ${radius} 0 0 1 ${xy(b, radius, center)}`
+            + ` L ${xy(b, inner, center)} A ${inner} ${inner} 0 0 0 ${xy(a, inner, center)} Z`;
     }
 
     function petal(angle, radius) {
@@ -173,5 +174,193 @@
         root.setAttribute('viewBox', compact ? COMPACT_BOX : FULL_BOX);
     }
 
-    globalThis.ScentVisuals = { FAMILIES, FULL_MIN_WIDTH, setCompact, noteBottle, accordBottle, wheel, signature };
+    // --- Yakınlık sayfası: basılabilen noktalar ---
+
+    const ORIGIN = { x: 0, y: 0 };
+    const MAP_NEIGHBORS = 8;
+    const LIGHT_TEXT = new Set([6, 7, 8]); // beyaz yazının daha iyi okunduğu koyu aileler
+    const hexOf = family => family === null ? UNKNOWN_HEX : FAMILIES[family].hex;
+    const fullName = perfume => `${perfume.name}, ${perfume.brand}`;
+
+    // Dar ekranda çizim en az 300 px genişler: yazı 11 px'in, tıklama alanı 40 px'in altına inmez.
+    const NARROW = 300;
+    const textSize = (box, compact) => compact ? Math.max(14, 11.5 * box / NARROW) : 14;
+    const hitRadius = (box, compact) => compact ? 21 * box / NARROW : 26;
+
+    function pickableSvg(box, label, compact) {
+        const root = svg(box.width, box.height, label);
+        root.setAttribute('viewBox', `${box.x} ${box.y} ${box.width} ${box.height}`);
+        root.setAttribute('role', 'group'); // img olsaydı içindeki düğmeler okunmazdı
+        root.style.fontSize = `${textSize(box.width, compact)}px`;
+        return root;
+    }
+
+    const emitPick = (node, id) =>
+        node.dispatchEvent(new CustomEvent('scent-pick', { bubbles: true, detail: { id } }));
+
+    // Alanlar üst üste gelebildiği için basılan öğe değil, en yakın nokta seçilir.
+    function listenPicks(root, dots) {
+        root.addEventListener('click', e => {
+            const at = new DOMPoint(e.clientX, e.clientY).matrixTransform(root.getScreenCTM().inverse());
+            const dot = G.nearest(dots, at.x, at.y);
+            if (dot) emitPick(root, dot.id);
+        });
+        root.addEventListener('keydown', e => {
+            const target = e.target.closest('[data-id]');
+            if (!target || (e.key !== 'Enter' && e.key !== ' ')) return;
+            e.preventDefault();
+            emitPick(root, Number(target.dataset.id));
+        });
+    }
+
+    function numberedDot(perfume, number, { x, y, r, hit }) {
+        const group = el('g', {
+            class: 'scent-dot', tabindex: 0, role: 'button', 'aria-label': fullName(perfume), 'data-id': perfume.id,
+        });
+        group.append(
+            el('title', {}, `${number}. ${fullName(perfume)}`),
+            el('circle', { class: 'scent-hit', cx: x, cy: y, r: hit }),
+            el('circle', { class: 'scent-dot-face', cx: x, cy: y, r, fill: hexOf(perfume.dominant) }),
+            el('text', {
+                class: LIGHT_TEXT.has(perfume.dominant) ? 'scent-dot-number scent-dot-number--light' : 'scent-dot-number',
+                x, y, 'dominant-baseline': 'central', 'text-anchor': 'middle',
+            }, number));
+        return group;
+    }
+
+    // Adı ortadaki daireye sığacak en çok üç satıra böler.
+    function wrapName(name, width) {
+        const lines = [];
+        for (const word of name.split(/\s+/)) {
+            const last = lines.length - 1;
+            if (last >= 0 && `${lines[last]} ${word}`.length <= width) lines[last] += ` ${word}`;
+            else lines.push(word);
+        }
+        const shown = lines.slice(0, 3);
+        if (lines.length > 3) shown[2] += '…';
+        return shown.map(line => line.length > width ? `${line.slice(0, width - 1)}…` : line);
+    }
+
+    // Dar ekranda aile adları yerine harf yazar; karşılığı çizimin altındaki listededir.
+    const familyLetter = family => String.fromCharCode(65 + family);
+
+    function neighborWheel(data, compact = false) {
+        const size = compact ? { inner: 60, outer: 135, dot: 13 } : { inner: 66, outer: 180, dot: 13 };
+        const { outer, points } = G.placeNeighbors(data.neighbors.map(n => ({
+            similarity: n.similarity, dominant: n.perfume.dominant, families: n.perfume.families,
+        })), size);
+        const rim = outer + size.dot + 3;
+        const halfWidth = rim + (compact ? 30 : 76);
+        const halfHeight = rim + (compact ? 30 : 34);
+        const root = pickableSvg(
+            { x: -halfWidth, y: -halfHeight, width: 2 * halfWidth, height: 2 * halfHeight },
+            `Yakınlık çarkı: ${fullName(data.selected)}`, compact);
+        const core = size.inner - size.dot - 4;
+
+        FAMILIES.forEach((family, i) => {
+            const angle = G.sectorAngle(i);
+            const cos = Math.cos(angle);
+            const [x, y] = point(angle, rim + (compact ? 17 : 16), ORIGIN);
+            root.append(
+                el('path', { d: sector(angle, rim, core + 3, ORIGIN), fill: family.hex, 'fill-opacity': 0.16 }),
+                el('path', { d: sector(angle, rim + 6, rim, ORIGIN), fill: family.hex }));
+            // İki parçalı adlar ("Deri, duman") çizimi genişletmesin diye iki satıra yazılır.
+            const lines = compact ? [familyLetter(i)] : family.name.split(/(?<=,) /);
+            lines.forEach((line, row) => root.append(el('text', {
+                class: 'scent-label scent-label--on', x, y: y + (row - (lines.length - 1) / 2) * 16,
+                'dominant-baseline': 'central',
+                'text-anchor': compact || Math.abs(cos) <= 0.25 ? 'middle' : cos > 0 ? 'start' : 'end',
+            }, line)));
+        });
+
+        root.append(el('circle', { class: 'scent-hub', cx: 0, cy: 0, r: core - 2, stroke: hexOf(data.selected.dominant) }));
+        const lines = wrapName(data.selected.name, compact ? 9 : 11);
+        lines.forEach((line, i) => root.append(el('text', {
+            class: 'scent-hub-name', x: 0, y: (i - (lines.length - 1) / 2) * (compact ? 15 : 17),
+            'dominant-baseline': 'central', 'text-anchor': 'middle',
+        }, line)));
+
+        const dots = [];
+        points.forEach((p, i) => {
+            if (!p) return;
+            const { perfume } = data.neighbors[i];
+            const dot = { ...p, id: perfume.id, r: size.dot, hit: hitRadius(2 * halfWidth, compact) };
+            dots.push(dot);
+            root.append(numberedDot(perfume, i + 1, dot));
+        });
+        listenPicks(root, dots);
+        return root;
+    }
+
+    // points: 400 parfüm. Yeri bilinmeyen (x null) seçilen ya da komşu çizilmez.
+    function map(points, data, compact = false) {
+        const size = compact ? 340 : 600;
+        const r = compact ? 13 : 15;
+        const small = compact ? 3.5 : 5;
+        const margin = r + 5;
+        const at = p => ({ x: margin + p.x * (size - 2 * margin), y: margin + p.y * (size - 2 * margin) });
+        const root = pickableSvg({ x: 0, y: 0, width: size, height: size },
+            `Koku haritası: ${fullName(data.selected)}`, compact);
+
+        const located = [{ perfume: data.selected, number: 0 },
+            ...data.neighbors.slice(0, MAP_NEIGHBORS).map((n, i) => ({ perfume: n.perfume, number: i + 1 }))]
+            .filter(entry => entry.perfume.x !== null);
+        const front = G.spread(located.map(entry => at(entry.perfume)),
+            { gap: 2 * r + 4, min: margin, max: size - margin })
+            .map((spot, i) => ({ ...spot, ...located[i], id: located[i].perfume.id, r, hit: hitRadius(size, compact) }));
+        const selected = front.find(dot => dot.number === 0);
+        const neighbors = front.filter(dot => dot.number > 0);
+
+        const dots = [...neighbors];
+        const shown = new Set(front.map(dot => dot.id));
+        for (const perfume of points) {
+            if (shown.has(perfume.id)) continue;
+            const spot = at(perfume);
+            const circle = el('circle', {
+                class: 'scent-map-dot', cx: spot.x, cy: spot.y, r: small, fill: hexOf(perfume.dominant),
+            });
+            circle.append(el('title', {}, fullName(perfume)));
+            root.append(circle);
+            // Öne çıkan bir noktanın altında kalan seçilemez.
+            if (front.every(dot => Math.hypot(dot.x - spot.x, dot.y - spot.y) > r + small)) {
+                dots.push({ ...spot, id: perfume.id, r: small, hit: 3 * small });
+            }
+        }
+
+        if (selected) {
+            neighbors.forEach(dot => root.append(el('line', {
+                class: 'scent-map-line', x1: selected.x, y1: selected.y, x2: dot.x, y2: dot.y,
+            })));
+        }
+        neighbors.forEach(dot => root.append(numberedDot(dot.perfume, dot.number, dot)));
+        if (selected) {
+            root.append(el('circle', {
+                class: 'scent-map-selected', cx: selected.x, cy: selected.y, r, fill: hexOf(data.selected.dominant),
+            }), mapLabel(selected, front, size, textSize(size, compact)));
+        }
+        listenPicks(root, dots);
+        return root;
+    }
+
+    // Seçilenin adı, numaralı noktalara değmeyen en yakın satıra yazılır.
+    function mapLabel(selected, front, size, font) {
+        const name = shorten(selected.perfume.name);
+        const half = name.length * font * 0.31 + 4;
+        const x = Math.max(half, Math.min(size - half, selected.x));
+        const free = y => y > font && y < size - font && front.every(dot =>
+            Math.abs(dot.y - y) > dot.r + font * 0.7 || Math.abs(dot.x - x) > dot.r + half);
+        let y = selected.y;
+        for (let step = selected.r; step < size; step += 2) {
+            const spot = [selected.y - step, selected.y + step].find(free);
+            if (spot !== undefined) { y = spot; break; }
+        }
+        return el('text', {
+            class: 'scent-map-name', x, y, 'dominant-baseline': 'central', 'text-anchor': 'middle',
+        }, name);
+    }
+
+    globalThis.ScentVisuals = {
+        FAMILIES, UNKNOWN_HEX, FULL_MIN_WIDTH, setCompact, familyLetter, fullName, emitPick,
+        noteBottle, accordBottle, wheel, signature, neighborWheel, map,
+    };
 })();
