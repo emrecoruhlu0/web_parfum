@@ -247,8 +247,8 @@ public class PerfumesController(AppDbContext db, ICurrentUserService currentUser
         limit = Math.Clamp(limit, 1, 25);
 
         var prefix = normalized + "%";
-        var matches = await db.Perfumes.ApplySearchAsync(q);
-        var results = await matches
+        var candidates = await db.Perfumes.SuggestionCandidatesAsync(q);
+        var results = await candidates
             .Select(p => new
             {
                 p.Id, p.Name, p.Brand, p.ImageUrl, p.RatingCount,
