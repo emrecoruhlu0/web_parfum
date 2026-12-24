@@ -1,0 +1,93 @@
+/* Koku görselleri: parfüm sayfasındaki koku profili kartı */
+.scent-profile { container-type: inline-size; }
+
+.scent-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+}
+
+.scent-views {
+    display: inline-flex;
+    padding: 3px;
+    gap: 2px;
+    border: 1px solid var(--koku-mist-strong);
+    border-radius: var(--koku-radius-pill);
+}
+.scent-views[hidden] { display: none; }
+.scent-views button {
+    min-width: 68px;
+    min-height: 40px;
+    padding: 0 0.875rem;
+    border: 0;
+    border-radius: var(--koku-radius-pill);
+    background: transparent;
+    color: var(--koku-ink-soft);
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+.scent-views button:hover { background: var(--koku-resin-soft); }
+.scent-views button[aria-pressed="true"] { background: var(--koku-resin); color: #fff; }
+.scent-views button:focus-visible { outline: 2px solid var(--koku-resin); outline-offset: 2px; }
+
+.scent-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
+.scent-body + .page-eyebrow { margin-top: 1.5rem; }
+.scent-body .note-pyramid { margin: 0; padding: 0; justify-content: center; }
+
+.scent-figure { margin: 0; min-width: 0; text-align: center; }
+.scent-stage svg { display: block; width: 100%; height: auto; margin: 0 auto; }
+.scent-title { margin: 0 0 0.5rem; font-weight: 600; color: var(--koku-ink-soft); }
+
+/* Şişeler kendi boyutunda, çark ve imza okunur yazı için daha geniş */
+.scent-profile[data-view="sise"] .scent-stage svg { max-width: 150px; }
+.scent-profile[data-view="sise"] .scent-body--no-notes .scent-stage svg { max-width: 270px; }
+.scent-profile:not([data-view="sise"]) .scent-stage svg { max-width: 440px; }
+.scent-profile .scent-stage svg.scent-compact { max-width: 300px; }
+
+.scent-cap { fill: var(--koku-ink-soft); }
+.scent-neck { fill: var(--koku-mist-strong); }
+.scent-glass { fill: none; stroke: var(--koku-ink-faint); stroke-width: 2; }
+.scent-divider { stroke: #fff; stroke-width: 3; }
+.scent-accord-name { font-size: 13px; fill: var(--koku-ink-soft); }
+.scent-label { font-size: 14px; fill: var(--koku-ink-muted); }
+.scent-label--on { fill: var(--koku-ink); font-weight: 700; }
+.scent-number { display: none; font-size: 14px; font-weight: 700; fill: var(--koku-ink); }
+.scent-compact .scent-label { display: none; }
+.scent-compact .scent-number { display: inline; }
+.scent-ring, .scent-ray { fill: none; stroke: var(--koku-mist); stroke-width: 1; }
+.scent-core { fill: #fff; stroke: var(--koku-ink-faint); }
+
+.scent-legend {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.35rem 0.9rem;
+    margin: 0.75rem 0 0;
+    padding: 0;
+    list-style: none;
+    font-size: 0.8125rem;
+    color: var(--koku-ink-soft);
+}
+.scent-legend[hidden] { display: none; }
+.scent-swatch { display: inline-block; width: 10px; height: 10px; margin-right: 0.35rem; border-radius: 50%; }
+.scent-note { margin-top: 0.5rem; font-size: 0.75rem; color: var(--koku-ink-muted); }
+
+/* Geniş kartta şişe solda, notalar yanında; çark ve imza üstte kalır */
+@container (min-width: 440px) {
+    .scent-profile[data-view="sise"] .scent-figure:not([hidden]) + .note-pyramid { grid-column: 2; }
+    .scent-profile[data-view="sise"] .scent-body:not(.scent-body--no-notes):has(.scent-figure:not([hidden])) {
+        grid-template-columns: 150px minmax(0, 1fr);
+        gap: 1.75rem;
+    }
+    .scent-profile[data-view="sise"] .scent-figure:not([hidden]) + .note-pyramid { align-items: stretch; }
+    .scent-profile[data-view="sise"] .scent-figure:not([hidden]) + .note-pyramid .note-pyramid-tier { max-width: none; text-align: left; }
+    .scent-profile[data-view="sise"] .scent-figure:not([hidden]) + .note-pyramid .note-chips { justify-content: flex-start; }
+    .scent-profile[data-view="sise"] .scent-figure:not([hidden]) + .note-pyramid .note-pyramid-connector { display: none; }
+}
+
+@media (max-width: 767.98px) {
+    .scent-profile a.accord-chip { min-height: 40px; }
+}

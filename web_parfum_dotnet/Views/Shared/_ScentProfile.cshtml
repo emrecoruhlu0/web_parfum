@@ -1,0 +1,118 @@
+@using System.Text.Json
+@model WebParfum.ViewModels.ScentProfileViewModel
+
+@functions {
+    string RenderNoteChips(string? raw)
+    {
+        var sb = new System.Text.StringBuilder();
+        foreach (var n in NoteVisual.Split(raw))
+        {
+            var s = NoteVisual.Get(n);
+            sb.Append($"<span class=\"note-chip\" style=\"--note-color:{s.Hex}\">")
+              .Append($"<i class=\"bi {s.Icon}\"></i>")
+              .Append($"<span>{System.Net.WebUtility.HtmlEncode(n)}</span>")
+              .Append("</span>");
+        }
+        return sb.ToString();
+    }
+}
+
+@{
+    var p = Model.Perfume;
+    var tiers = new[]
+        {
+            (Css: "top", Label: "Üst notalar", Notes: p.TopNotes),
+            (Css: "heart", Label: "Kalp notaları", Notes: p.MiddleNotes),
+            (Css: "base", Label: "Baz notalar", Notes: p.BaseNotes),
+        }
+        .Where(t => NoteVisual.Split(t.Notes).Any())
+        .ToList();
+    var accords = new[] { p.Accord1, p.Accord2, p.Accord3, p.Accord4, p.Accord5 }
+        .Where(a => !string.IsNullOrWhiteSpace(a))
+        .Select(a => a!)
+        .ToList();
+}
+
+<div class="koku-card p-4 mb-4 scent-profile" data-view="sise">
+    <div class="scent-head">
+        <h2 class="section-block-title mb-0">Koku profili</h2>
+        @if (Model.Views.Count > 1)
+        {
+            <div class="scent-views" role="group" aria-label="Görünüm" hidden>
+                <button type="button" data-view="sise" aria-pressed="false">Şişe</button>
+                <button type="button" data-view="cark" aria-pressed="false">Çark</button>
+                <button type="button" data-view="imza" aria-pressed="false">İmza</button>
+            </div>
+        }
+    </div>
+
+    @if (Model.Views.Count == 0)
+    {
+        <p class="text-koku-muted mb-0">Bu parfüm için koku bilgisi yok.</p>
+    }
+    else
+    {
+        <div class="scent-body @(tiers.Count == 0 ? "scent-body--no-notes" : null)">
+            <figure class="scent-figure" hidden>
+                <div class="scent-stage"></div>
+                <ol class="scent-legend" hidden></ol>
+                <figcaption class="scent-note" hidden>Büyüklükler akor sırasından gelir, oran değildir</figcaption>
+            </figure>
+            @if (tiers.Count > 0)
+            {
+                <div class="note-pyramid">
+                    @for (var i = 0; i < tiers.Count; i++)
+                    {
+                        if (i > 0)
+                        {
+                            <div class="note-pyramid-connector" aria-hidden="true"></div>
+                        }
+                        <div class="note-pyramid-tier note-pyramid-tier--@tiers[i].Css">
+                            <span class="note-pyramid-label">@tiers[i].Label</span>
+                            <div class="note-chips">@Html.Raw(RenderNoteChips(tiers[i].Notes))</div>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+
+        @if (accords.Count > 0)
+        {
+            <h3 class="page-eyebrow mb-2">Ana akorlar</h3>
+            <div class="d-flex flex-wrap gap-2">
+                @foreach (var accord in accords)
+                {
+                    var s = AccordVisual.Get(accord);
+                    if (Model.LinkAccords)
+                    {
+                        <a asp-controller="Perfumes" asp-action="Index" asp-route-Accord="@accord"
+                           class="accord-chip" style="background:@s.Hex; color:@s.TextHex"
+                           title="@accord akoruna sahip parfümleri ara">
+                            <i class="bi @s.Icon"></i>
+                            <span>@accord</span>
+                        </a>
+                    }
+                    else
+                    {
+                        <span class="accord-chip" style="background:@s.Hex; color:@s.TextHex">
+                            <i class="bi @s.Icon"></i>
+                            <span>@accord</span>
+                        </span>
+                    }
+                }
+            </div>
+        }
+
+        @* Varsayılan kodlayıcı "<" karakterini kaçırır; gevşek kodlayıcı kullanılmaz. *@
+        <script type="application/json" data-scent-profile>@Html.Raw(JsonSerializer.Serialize(
+            new { Model.Views, Model.Layers, Model.Accords, Model.Families },
+            new JsonSerializerOptions(JsonSerializerDefaults.Web)))</script>
+    }
+</div>
+
+@if (Model.Views.Count > 0)
+{
+    <script src="~/js/scent-geometry.js" defer asp-append-version="true"></script>
+    <script src="~/js/scent-visuals.js" defer asp-append-version="true"></script>
+    <script src="~/js/scent-profile.js" defer asp-append-version="true"></script>
+}

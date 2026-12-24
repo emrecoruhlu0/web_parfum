@@ -7,23 +7,6 @@
     ViewData["ContentWidth"] = "wide";
 }
 
-@functions {
-    string RenderNoteChips(string? raw)
-    {
-        if (string.IsNullOrWhiteSpace(raw)) return string.Empty;
-        var sb = new System.Text.StringBuilder();
-        foreach (var n in NoteVisual.Split(raw))
-        {
-            var s = NoteVisual.Get(n);
-            sb.Append($"<span class=\"note-chip\" style=\"--note-color:{s.Hex}\">")
-              .Append($"<i class=\"bi {s.Icon}\"></i>")
-              .Append($"<span>{System.Net.WebUtility.HtmlEncode(n)}</span>")
-              .Append("</span>");
-        }
-        return sb.ToString();
-    }
-}
-
 <p class="mb-3">
     <a asp-action="Index" class="link-koku text-decoration-none">
         <i class="bi bi-arrow-left me-1"></i> Kataloğa dön
@@ -83,68 +66,7 @@
     </div>
 
     <div class="col-md-8">
-        <div class="koku-card p-4 mb-4">
-            <h2 class="font-display h4">Koku piramidi</h2>
-            <div class="note-pyramid">
-                @if (!string.IsNullOrEmpty(Model.Perfume.TopNotes))
-                {
-                    <div class="note-pyramid-tier note-pyramid-tier--top">
-                        <span class="note-pyramid-label">Üst notalar</span>
-                        <div class="note-chips">@Html.Raw(RenderNoteChips(Model.Perfume.TopNotes))</div>
-                    </div>
-                    <div class="note-pyramid-connector" aria-hidden="true"></div>
-                }
-                @if (!string.IsNullOrEmpty(Model.Perfume.MiddleNotes))
-                {
-                    <div class="note-pyramid-tier note-pyramid-tier--heart">
-                        <span class="note-pyramid-label">Kalp notaları</span>
-                        <div class="note-chips">@Html.Raw(RenderNoteChips(Model.Perfume.MiddleNotes))</div>
-                    </div>
-                    <div class="note-pyramid-connector" aria-hidden="true"></div>
-                }
-                @if (!string.IsNullOrEmpty(Model.Perfume.BaseNotes))
-                {
-                    <div class="note-pyramid-tier note-pyramid-tier--base">
-                        <span class="note-pyramid-label">Baz notalar</span>
-                        <div class="note-chips">@Html.Raw(RenderNoteChips(Model.Perfume.BaseNotes))</div>
-                    </div>
-                }
-                @if (string.IsNullOrEmpty(Model.Perfume.TopNotes)
-                     && string.IsNullOrEmpty(Model.Perfume.MiddleNotes)
-                     && string.IsNullOrEmpty(Model.Perfume.BaseNotes))
-                {
-                    <p class="text-koku-muted mb-0">Bu parfüm için nota bilgisi yok.</p>
-                }
-            </div>
-
-            <h3 class="filter-section-label">Ana akorlar</h3>
-            <div class="d-flex flex-wrap gap-2">
-                @{
-                    var accords = new[]
-                    {
-                        Model.Perfume.Accord1, Model.Perfume.Accord2, Model.Perfume.Accord3,
-                        Model.Perfume.Accord4, Model.Perfume.Accord5
-                    };
-                    var anyAccord = false;
-                }
-                @foreach (var accord in accords)
-                {
-                    if (!string.IsNullOrEmpty(accord))
-                    {
-                        anyAccord = true;
-                        var s = AccordVisual.Get(accord);
-                        <span class="accord-chip" style="background:@s.Hex; color:@s.TextHex">
-                            <i class="bi @s.Icon"></i>
-                            <span>@accord</span>
-                        </span>
-                    }
-                }
-                @if (!anyAccord)
-                {
-                    <p class="text-koku-muted mb-0">Akor bilgisi yok.</p>
-                }
-            </div>
-        </div>
+        @await Html.PartialAsync("_ScentProfile", ScentProfileViewModel.From(Model.Perfume, false))
 
         <div class="koku-card p-4">
             <h2 class="font-display h4">Yorumlar <span class="text-muted" style="font-size:0.85em">(@Model.Reviews.Count)</span></h2>

@@ -7,23 +7,6 @@
     ViewData["ContentWidth"] = "wide";
 }
 
-@functions {
-    string RenderNoteChips(string? raw)
-    {
-        if (string.IsNullOrWhiteSpace(raw)) return string.Empty;
-        var sb = new System.Text.StringBuilder();
-        foreach (var n in NoteVisual.Split(raw))
-        {
-            var s = NoteVisual.Get(n);
-            sb.Append($"<span class=\"note-chip\" style=\"--note-color:{s.Hex}\">")
-              .Append($"<i class=\"bi {s.Icon}\"></i>")
-              .Append($"<span>{System.Net.WebUtility.HtmlEncode(n)}</span>")
-              .Append("</span>");
-        }
-        return sb.ToString();
-    }
-}
-
 @if (TempData["PerfumeUpdated"] is string updatedMsg)
 {
     <div class="alert alert-success py-2">@updatedMsg</div>
@@ -135,53 +118,7 @@
     </aside>
 
     <div>
-        <div class="koku-card p-4 mb-4">
-                <h2 class="section-block-title">Koku piramidi</h2>
-
-                <div class="note-pyramid">
-                @if (!string.IsNullOrEmpty(Model.Perfume.TopNotes))
-                {
-                    <div class="note-pyramid-tier note-pyramid-tier--top">
-                        <span class="note-pyramid-label">Üst notalar</span>
-                        <div class="note-chips">@Html.Raw(RenderNoteChips(Model.Perfume.TopNotes))</div>
-                    </div>
-                    <div class="note-pyramid-connector" aria-hidden="true"></div>
-                }
-                @if (!string.IsNullOrEmpty(Model.Perfume.MiddleNotes))
-                {
-                    <div class="note-pyramid-tier note-pyramid-tier--heart">
-                        <span class="note-pyramid-label">Kalp notaları</span>
-                        <div class="note-chips">@Html.Raw(RenderNoteChips(Model.Perfume.MiddleNotes))</div>
-                    </div>
-                    <div class="note-pyramid-connector" aria-hidden="true"></div>
-                }
-                @if (!string.IsNullOrEmpty(Model.Perfume.BaseNotes))
-                {
-                    <div class="note-pyramid-tier note-pyramid-tier--base">
-                        <span class="note-pyramid-label">Baz notalar</span>
-                        <div class="note-chips">@Html.Raw(RenderNoteChips(Model.Perfume.BaseNotes))</div>
-                    </div>
-                }
-                </div>
-
-                <h3 class="page-eyebrow mb-2">Ana akorlar</h3>
-                <div class="d-flex flex-wrap gap-2">
-                    @foreach (var accord in new[] { Model.Perfume.Accord1, Model.Perfume.Accord2,
-                              Model.Perfume.Accord3, Model.Perfume.Accord4, Model.Perfume.Accord5 })
-                    {
-                        if (!string.IsNullOrEmpty(accord))
-                        {
-                            var s = AccordVisual.Get(accord);
-                            <a asp-controller="Perfumes" asp-action="Index" asp-route-Accord="@accord"
-                               class="accord-chip" style="background:@s.Hex; color:@s.TextHex"
-                               title="@accord akoruna sahip parfümleri ara">
-                                <i class="bi @s.Icon"></i>
-                                <span>@accord</span>
-                            </a>
-                        }
-                    }
-                </div>
-        </div>
+        @await Html.PartialAsync("_ScentProfile", ScentProfileViewModel.From(Model.Perfume, true))
 
         <div class="koku-card p-4">
                 <h2 class="section-block-title">Yorumlar <span class="font-data text-koku-muted" style="font-size:0.85em">(@Model.Reviews.Count)</span></h2>
